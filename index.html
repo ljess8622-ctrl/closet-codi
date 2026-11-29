@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="매일 입을 옷을 미리 코디해 두는 옷장 다이어리. 날씨에 맞는 조합을 추천합니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>옷장 · 데일리 코디</title>
+<style>
+  :root{
+    --white:#FFFFFF;
+    --bg:#F8F9FA;
+    --line:#E5E7EB;
+    --line-strong:#D1D5DB;
+    --text:#111827;
+    --muted:#6B7280;
+    --faint:#9CA3AF;
+    --soft:#F3F4F6;
+    --danger:#B42318;
+    --danger-line:#F2D6D2;
+    --radius:16px;
+    --radius-sm:12px;
+    --shadow:0 1px 2px rgba(17,24,39,.04);
+    --shadow-lg:0 24px 64px rgba(17,24,39,.16);
+    --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:14px;line-height:1.55;letter-spacing:-0.01em;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    padding-bottom:calc(48px + env(safe-area-inset-bottom));
+  }
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer}
+  h1,h2,h3,h4,p{margin:0}
+  ul{margin:0;padding:0;list-style:none}
+  a{color:inherit}
+  .ic{width:20px;height:20px;flex:none;display:block}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px}
+  .topbar{
+    position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .topbar-inner{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:10px}
+  .brand{display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .brand em{font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.18em;color:var(--faint)}
+  .topbar-date{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs{display:flex;gap:2px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;letter-spacing:-.01em;
+    transition:background .15s,color .15s;white-space:nowrap;
+  }
+  .tab:hover{background:var(--soft);color:var(--text)}
+  .tab.active{background:var(--text);color:#fff}
+  .view{padding-top:18px;padding-bottom:32px;min-height:60vh}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .stack-tight{display:flex;flex-direction:column;gap:8px}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);
+  }
+  .card.pad-sm{padding:14px}
+  .card.flat{background:var(--bg);box-shadow:none}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .eyebrow{
+    font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--faint);
+    text-transform:uppercase;margin-bottom:4px;
+  }
+  .h-title{font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+  .h-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .section-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--faint);margin:22px 2px 10px}
+  .muted{color:var(--muted)}
+  .faint{color:var(--faint)}
+  .small{font-size:12px}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);
+    background:var(--white);color:var(--text);font-size:13px;font-weight:600;letter-spacing:-.01em;
+    transition:background .15s,border-color .15s,transform .06s;white-space:nowrap;
+  }
+  .btn:hover{background:var(--bg)}
+  .btn:active{transform:scale(.99)}
+  .btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+  .btn.primary:hover{background:#000;border-color:#000}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--soft);color:var(--text)}
+  .btn.danger{border-color:var(--danger-line);color:var(--danger);background:#fff}
+  .btn.danger:hover{background:#FDF6F5}
+  .btn.sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:9px}
+  .btn.block{width:100%}
+  .btn .ic{width:16px;height:16px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .icon-btn{
+    display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+    border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);
+  }
+  .icon-btn:hover{background:var(--bg);color:var(--text)}
+  .icon-btn .ic{width:17px;height:17px}
+  .link{
+    background:none;border:0;padding:0;color:var(--muted);font-size:12.5px;font-weight:600;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong);
+  }
+  .link:hover{color:var(--text)}
+
+  /* ---------- thumbs ---------- */
+  .thumb{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:46px;height:46px;border-radius:11px;background:var(--soft);
+    border:1px solid var(--line);color:var(--faint);overflow:hidden;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .ic{width:20px;height:20px}
+  .thumb.sm{width:34px;height:34px;border-radius:9px}
+  .thumb.lg{width:56px;height:56px;border-radius:12px}
+  .thumb.empty{border-style:dashed;background:#fff;color:var(--line-strong)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted);
+  }
+  .chip.active{background:var(--text);border-color:var(--text);color:#fff}
+  .chip:hover{border-color:var(--line-strong)}
+  .chip.active:hover{border-color:var(--text)}
+  .count{color:var(--faint);font-weight:500}
+
+  .badges{display:flex;gap:4px;flex-wrap:wrap}
+  .badge{
+    border:1px solid var(--line);background:var(--bg);border-radius:6px;
+    padding:2px 6px;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em;
+  }
+  .badge.dark{background:var(--text);border-color:var(--text);color:#fff}
+  .badge.outline{background:#fff}
+
+  /* ---------- hero ---------- */
+  .hero{display:flex;flex-direction:column;gap:14px}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .hero-weather{text-align:right;font-size:12px;color:var(--muted);line-height:1.4}
+  .hero-weather strong{display:block;font-size:13.5px;color:var(--text);font-weight:700}
+  .hero-weather .ic{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:3px;color:var(--text)}
+  .hero-empty{
+    background:var(--bg);border:1px dashed var(--line-strong);border-radius:var(--radius-sm);
+    padding:18px;text-align:center;color:var(--muted);font-size:13px;
+  }
+  .outfit-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .outfit-strip .slot{display:flex;align-items:center;gap:8px}
+  .slot-name{font-size:12px;color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- weather ---------- */
+  .weather-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .wday{
+    border:1px solid transparent;border-radius:12px;padding:9px 4px;text-align:center;
+    background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:5px;
+  }
+  .wday.today{background:#fff;border-color:var(--text)}
+  .wday .wd{font-size:10.5px;color:var(--muted);font-weight:600}
+  .wday .wd b{display:block;font-size:13px;color:var(--text);font-weight:700;margin-top:2px}
+  .wday .ic{width:20px;height:20px;color:var(--text)}
+  .wday .temp{font-size:10.5px;color:var(--text);font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+  .wday .temp span{color:var(--faint);font-weight:500}
+  .wday .pop{font-size:10px;color:var(--faint)}
+  .weather-note{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
+  .weather-note .ic{width:15px;height:15px;color:var(--faint)}
+  .manual-panel{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .inline-inputs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .input{
+    width:100%;height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;
+    padding:0 11px;font-size:13px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .input:focus{border-color:var(--text);box-shadow:0 0 0 3px rgba(17,24,39,.06)}
+  .input.sm{height:34px;font-size:12.5px;width:74px}
+  textarea.input{height:auto;min-height:76px;padding:10px 11px;resize:vertical;line-height:1.5}
+  select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+  /* ---------- recommendation ---------- */
+  .rec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .rec-basis{font-size:12px;color:var(--muted);margin-top:6px}
+  .rec-basis .ic{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:2px}
+  .rec-basis b{color:var(--text);font-weight:600}
+  .rec-items{display:flex;flex-direction:column;margin:12px 0 14px;border-top:1px solid var(--line)}
+  .rec-item{
+    display:flex;align-items:center;gap:12px;padding:10px 2px;background:#fff;
+    border-bottom:1px solid var(--line);
+  }
+  .rec-item .ph{
+    width:52px;height:52px;flex:none;border-radius:11px;background:var(--soft);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--faint);overflow:hidden;
+  }
+  .rec-item .ph img{width:100%;height:100%;object-fit:cover}
+  .rec-item .ph .ic{width:22px;height:22px}
+  .rec-item .meta{min-width:0;flex:1}
+  .rec-item .cat{font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--faint)}
+  .rec-item .nm{font-size:13.5px;font-weight:600;line-height:1.35;letter-spacing:-.02em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tips{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+  .tips li{font-size:12.5px;color:var(--muted);padding-left:14px;position:relative;line-height:1.5}
+  .tips li::before{content:"";position:absolute;left:2px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--line-strong)}
+  .guide{background:var(--bg);border:1px dashed var(--line-strong);border-radius:var(--radius-sm);padding:14px}
+
+  /* ---------- calendar ---------- */
+  .cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .cal-month{font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px}
+  .seg button{
+    border:0;background:transparent;border-radius:7px;padding:5px 10px;
+    font-size:12px;font-weight:600;color:var(--muted);
+  }
+  .seg button.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(17,24,39,.08)}
+  .cal-weekhead{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .cal-weekhead span{text-align:center;font-size:11px;font-weight:600;color:var(--faint);padding:4px 0}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-cell{
+    position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:11px;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:6px 4px 4px;gap:3px;transition:background .12s,border-color .12s;
+  }
+  .cal-cell:hover{background:var(--bg)}
+  .cal-cell .d{font-size:12.5px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+  .cal-cell.out{background:transparent;border-color:transparent;color:#CBD0D6}
+  .cal-cell.out:hover{background:var(--soft)}
+  .cal-cell.today{border-color:var(--line-strong)}
+  .cal-cell.today .d{text-decoration:underline;text-underline-offset:2px}
+  .cal-cell.sel{background:var(--text);border-color:var(--text);color:#fff}
+  .cal-cell.sel .d{text-decoration:none}
+  .cal-cell .dots{display:flex;gap:3px;margin-top:3px}
+  .cal-cell .dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  .cal-cell .dot.b1{background:#111827}
+  .cal-cell .dot.b2{background:#9CA3AF}
+  .cal-cell .dot.b3{background:#D1D5DB}
+  .cal-cell.sel .dot{background:#fff}
+  .cal-cell .w{font-size:9px;color:var(--faint);line-height:1;margin-top:auto}
+  .cal-cell.sel .w{color:rgba(255,255,255,.7)}
+  .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .week-cell{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 3px;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+  }
+  .week-cell.sel{background:var(--text);border-color:var(--text);color:#fff}
+  .week-cell.today{border-color:var(--line-strong)}
+  .week-cell .wd{font-size:10px;font-weight:600;color:var(--muted)}
+  .week-cell.sel .wd{color:rgba(255,255,255,.72)}
+  .week-cell .d{font-size:14px;font-weight:700;letter-spacing:-.02em}
+  .week-cell .mini{font-size:10px;color:var(--faint);text-align:center;line-height:1.3;min-height:24px}
+  .week-cell.sel .mini{color:rgba(255,255,255,.7)}
+  .day-panel{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .day-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .day-panel-head .h{font-size:15px;font-weight:700;letter-spacing:-.02em}
+
+  /* ---------- closet ---------- */
+  .closet-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .closet-toolbar .chips{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .closet-toolbar .chips::-webkit-scrollbar{display:none}
+  .closet-toolbar .chip{flex:none}
+  .closet-toolbar > .btn{flex:none}
+  .closet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .item-card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:var(--shadow);
+  }
+  .item-photo{aspect-ratio:4/3;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--faint);overflow:hidden;position:relative}
+  .item-photo img{width:100%;height:100%;object-fit:cover}
+  .item-photo .ic{width:30px;height:30px}
+  .item-photo .cat-tag{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;font-size:10px;font-weight:700;color:var(--muted);padding:2px 6px;letter-spacing:.02em}
+  .item-body{padding:10px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .item-name{font-size:13px;font-weight:600;line-height:1.35;letter-spacing:-.02em}
+  .item-memo{font-size:11px;color:var(--faint);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .item-foot{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+  .item-foot .link{font-size:11.5px}
+  .empty-state{
+    text-align:center;padding:40px 20px;border:1px dashed var(--line-strong);border-radius:var(--radius);
+    background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .empty-state .ic{width:28px;height:28px;color:var(--line-strong)}
+  .empty-state h3{font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .empty-state p{font-size:12.5px;color:var(--muted);max-width:320px}
+
+  /* ---------- settings ---------- */
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .setting-row:last-child{border-bottom:0}
+  .setting-row .label{font-size:13px;font-weight:600}
+  .setting-row .desc{font-size:11.5px;color:var(--faint);margin-top:2px;line-height:1.45}
+  .usage-bar{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:8px}
+  .usage-bar i{display:block;height:100%;background:var(--text);border-radius:99px}
+  .note{font-size:11.5px;color:var(--faint);line-height:1.6}
+  .note b{color:var(--muted);font-weight:600}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(17,24,39,.34);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    animation:fade .16s ease-out;
+  }
+  .sheet{
+    width:100%;max-width:560px;background:#fff;border-radius:20px 20px 0 0;
+    max-height:92vh;display:flex;flex-direction:column;
+    animation:rise .2s cubic-bezier(.2,.8,.2,1);
+    box-shadow:var(--shadow-lg);
+  }
+  .sheet-head{
+    display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);
+    flex:none;padding-top:calc(14px + env(safe-area-inset-top) * 0);
+  }
+  .sheet-head h3{font-size:14.5px;font-weight:700;letter-spacing:-.02em;flex:1;text-align:center}
+  .sheet-head .btn{flex:none}
+  .sheet-body{padding:18px 18px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sheet-foot{
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+    display:flex;gap:8px;flex:none;background:#fff;
+  }
+  .sheet-foot .btn{flex:1}
+  @media (min-width:640px){
+    .modal{align-items:center;padding:24px}
+    .sheet{border-radius:20px;max-height:86vh}
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes rise{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .field > span{font-size:12px;font-weight:600;color:var(--muted)}
+  .field > span em{font-style:normal;font-weight:500;color:var(--faint);font-size:11px;margin-left:4px}
+  .photo-row{display:flex;gap:12px;align-items:center}
+  .photo-preview{
+    width:84px;height:84px;border-radius:12px;border:1px solid var(--line);background:var(--soft);
+    display:flex;align-items:center;justify-content:center;color:var(--faint);overflow:hidden;flex:none;
+  }
+  .photo-preview img{width:100%;height:100%;object-fit:cover}
+  .photo-preview .ic{width:24px;height:24px}
+
+  .slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .slot-tile{
+    border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 6px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  }
+  .slot-tile:hover{background:var(--bg)}
+  .slot-tile .cat{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+  .slot-tile .nm{font-size:10.5px;font-weight:600;line-height:1.3;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:27px;width:100%}
+  .slot-tile.empty .nm{color:var(--faint)}
+  .slot-tile .thumb{width:100%;height:auto;aspect-ratio:1/1;border-radius:9px}
+  .slot-tile .thumb .ic{width:22px;height:22px}
+  .slot-tile .thumb img{border-radius:9px}
+
+  .pick-list{display:flex;flex-direction:column;gap:6px}
+  .pick-row{
+    display:flex;align-items:center;gap:11px;padding:9px;border:1px solid var(--line);
+    border-radius:12px;background:#fff;text-align:left;width:100%;
+  }
+  .pick-row:hover{background:var(--bg)}
+  .pick-row .grow{flex:1;min-width:0}
+  .pick-row .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick-row .badges{margin-top:3px}
+  .pick-row .tick{width:20px;height:20px;border-radius:50%;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;color:transparent;flex:none}
+  .pick-row.on{border-color:var(--text)}
+  .pick-row.on .tick{background:var(--text);border-color:var(--text);color:#fff}
+  .pick-row .tick .ic{width:12px;height:12px}
+
+  .hist-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .hist-row:last-child{border-bottom:0}
+  .hist-date{font-size:12px;font-weight:700;width:74px;flex:none;letter-spacing:-.02em}
+  .hist-names{font-size:11.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:90;
+    background:rgba(17,24,39,.94);color:#fff;border-radius:999px;padding:10px 18px;
+    font-size:12.5px;font-weight:600;letter-spacing:-.01em;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;max-width:88vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:640px){
+    .cal-cell{aspect-ratio:1/0.8}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 15px}
+    .card{padding:16px}
+    .h-title{font-size:18px}
+    .closet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .rec-items{gap:6px}
+    .cal-grid{gap:4px}
+    .weather-grid{gap:4px}
+    .wday{padding:7px 1px}
+    .wday .wd b{font-size:12px}
+    .wday .ic{width:17px;height:17px}
+    .wday .temp{font-size:9.5px}
+    .wday .pop{font-size:9px}
+    .slot-grid{gap:6px}
+    .topbar-date{font-size:11px;max-width:52%}
+    .tab{padding:7px 11px;font-size:12.5px}
+    .cal-cell .w{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">옷장 <em>CLOSET</em></div>
+    <div class="topbar-date" id="todayLine"></div>
+  </div>
+  <nav class="wrap tabs" id="tabs" role="tablist" aria-label="주요 메뉴">
+    <button class="tab" data-act="tab" data-arg="codi" role="tab">코디</button>
+    <button class="tab" data-act="tab" data-arg="calendar" role="tab">캘린더</button>
+    <button class="tab" data-act="tab" data-arg="closet" role="tab">옷장</button>
+    <button class="tab" data-act="tab" data-arg="settings" role="tab">설정</button>
+  </nav>
+</header>
+<main class="wrap view" id="view"></main>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     상수
+  ============================================================ */
+  const STORE_KEY = 'closetCodi.v1';
+  const WD = ['일','월','화','수','목','금','토'];
+  const CATS = [
+    {key:'top', label:'상의'},
+    {key:'bottom', label:'하의'},
+    {key:'outer', label:'외투'},
+    {key:'etc', label:'기타'}
+  ];
+  const CAT_LABEL = {top:'상의', bottom:'하의', outer:'외투', etc:'기타'};
+  const BANDS = [
+    {key:'winter', label:'한겨울', short:'한겨울', range:'~5°C'},
+    {key:'early', label:'초겨울·쌀쌀', short:'초겨울', range:'6~13°C'},
+    {key:'mid', label:'간절기', short:'간절기', range:'14~20°C'},
+    {key:'summer', label:'여름', short:'여름', range:'21°C~'}
+  ];
+  const BAND_LABEL = {}; BANDS.forEach(b => BAND_LABEL[b.key] = b.label);
+  const BAND_RANGE = {}; BANDS.forEach(b => BAND_RANGE[b.key] = b.range);
+  const BAND_ORDER = ['winter','early','mid','summer'];
+  const CITIES = [
+    {id:'seoul', name:'서울', lat:37.5665, lon:126.9780},
+    {id:'busan', name:'부산', lat:35.1796, lon:129.0756},
+    {id:'daegu', name:'대구', lat:35.8714, lon:128.6014},
+    {id:'incheon', name:'인천', lat:37.4563, lon:126.7052},
+    {id:'gwangju', name:'광주', lat:35.1595, lon:126.8526},
+    {id:'daejeon', name:'대전', lat:36.3504, lon:127.3845},
+    {id:'suwon', name:'수원', lat:37.2636, lon:127.0286},
+    {id:'jeju', name:'제주', lat:33.4996, lon:126.5312}
+  ];
+  const BAND_TIPS = {
+    winter: [
+      '기모 이너와 두꺼운 니트를 겹쳐 입고, 패딩·코트로 바람을 막아 주세요.',
+      '목·손·발끝이 가장 추워요. 머플러와 따뜻한 양말을 챙기면 체감이 달라져요.'
+    ],
+    early: [
+      '아침저녁으로 쌀쌀해요. 얇은 니트나 가디건 위에 코트를 걸치면 낮에 벗기 편해요.',
+      '얇은 이너 + 니트 + 외투의 3단 레이어드가 가장 실용적이에요.'
+    ],
+    mid: [
+      '일교차가 큰 시기예요. 셔츠·얇은 니트에 가벼운 아우터를 걸쳐 두세요.',
+      '낮에는 더울 수 있으니 벗어서 들고 다니기 편한 외투가 좋아요.'
+    ],
+    summer: [
+      '통기성 좋은 코튼·린넨 소재 위주로 가볍게 입으세요.',
+      '실내 냉방이 강할 수 있으니 얇은 가디건이나 셔츠를 하나 챙기면 좋아요.'
+    ]
+  };
+  const RAIN_TIP = '강수 확률이 높아요. 우산을 챙기고 젖어도 괜찮은 신발을 골라 주세요.';
+
+  const SAMPLE_ITEMS = [
+    {name:'화이트 코튼 티셔츠', category:'top', seasons:['mid','summer'], memo:'기본 이너로 활용'},
+    {name:'옥스퍼드 셔츠', category:'top', seasons:['mid','early'], memo:''},
+    {name:'그레이 니트', category:'top', seasons:['early','winter'], memo:''},
+    {name:'블랙 터틀넥', category:'top', seasons:['winter','early'], memo:''},
+    {name:'베이지 가디건', category:'top', seasons:['mid','early'], memo:''},
+    {name:'블랙 슬랙스', category:'bottom', seasons:['winter','early','mid'], memo:'출근용'},
+    {name:'울 와이드 팬츠', category:'bottom', seasons:['winter','early'], memo:''},
+    {name:'스트레이트 데님', category:'bottom', seasons:['mid','summer'], memo:''},
+    {name:'화이트 코튼 팬츠', category:'bottom', seasons:['summer','mid'], memo:''},
+    {name:'블랙 롱코트', category:'outer', seasons:['winter','early'], memo:''},
+    {name:'트렌치 코트', category:'outer', seasons:['mid','early'], memo:''},
+    {name:'데님 자켓', category:'outer', seasons:['mid','summer'], memo:''},
+    {name:'경량 패딩', category:'outer', seasons:['winter'], memo:''},
+    {name:'화이트 스니커즈', category:'etc', seasons:['mid','summer','early'], memo:''},
+    {name:'블랙 로퍼', category:'etc', seasons:['winter','early','mid'], memo:''},
+    {name:'가죽 토트백', category:'etc', seasons:['winter','early','mid','summer'], memo:''},
+    {name:'울 머플러', category:'etc', seasons:['winter','early'], memo:''}
+  ];
+
+  /* ============================================================
+     아이콘
+  ============================================================ */
+  const PATHS = {
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>',
+    cloudSun:'<circle cx="8.2" cy="8.4" r="2.9"/><path d="M8.2 3.2v1.3M3.2 8.4h1.3M4.6 4.8l.9.9M11.8 4.8l-.9.9"/><path d="M9.6 18.5h8.1a3.2 3.2 0 0 0 .4-6.4 4.6 4.6 0 0 0-8.8-1.1 3.7 3.7 0 0 0 .3 7.5Z"/>',
+    cloud:'<path d="M7.2 18.6h9.6a3.6 3.6 0 0 0 .5-7.2 5.2 5.2 0 0 0-10-1.2 4.2 4.2 0 0 0-.1 8.4Z"/>',
+    rain:'<path d="M7.4 15.6h9.2a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-1.1 4 4 0 0 0 0 8.1Z"/><path d="M8.6 18.4l-.7 1.7M12.2 18.4l-.7 1.7M15.8 18.4l-.7 1.7"/>',
+    snow:'<path d="M7.4 14.8h9.2a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-1.1 4 4 0 0 0 0 8.1Z"/><path d="M8.5 18.2v2.4M7.4 18.9l2.2 1M9.6 18.9l-2.2 1M15.5 18.2v2.4M14.4 18.9l2.2 1M16.6 18.9l-2.2 1"/>',
+    thunder:'<path d="M7.4 14.4h9.2a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-1.1 4 4 0 0 0 0 8.1Z"/><path d="M12.6 15.6 10.4 19h1.9l-.6 2.4 2.9-3.8h-2.1l.1-.9"/>',
+    fog:'<path d="M7.4 13.6h9.2a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-1.1 4 4 0 0 0 0 8.1Z"/><path d="M5 17.2h14M7 20h10"/>',
+    top:'<path d="M9 4.2 4.6 6l1.3 4.1 1.9-.6V20h8.4V9.5l1.9.6L19.4 6 15 4.2a3 3 0 0 1-6 0Z"/>',
+    bottom:'<path d="M7.2 3.8h9.6l.9 16.4h-4l-1.7-8-1.7 8h-4L7.2 3.8Z"/>',
+    outer:'<path d="M9.2 3.8 12 5.7l2.8-1.9L18.4 7v13h-3.1V9.6L12 8.4l-3.3 1.2V20H5.6V7l3.6-3.2Z"/>',
+    etc:'<path d="M5.4 8h13.2l1 12H4.4l1-12Z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>',
+    close:'<path d="M6 6l12 12M18 6 6 18"/>',
+    check:'<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+    left:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+    right:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+    down:'<path d="M6 9.5 12 15.5 18 9.5"/>',
+    calendar:'<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10h16.8M8.2 3.4v3.6M15.8 3.4v3.6"/>',
+    download:'<path d="M12 3.8v11.4M7.6 11l4.4 4.4 4.4-4.4"/><path d="M4.4 19.6h15.2"/>',
+    upload:'<path d="M12 15.6V4.2M7.6 8.6 12 4.2l4.4 4.4"/><path d="M4.4 19.6h15.2"/>',
+    refresh:'<path d="M20 11.4a8 8 0 1 0-1.9 6.2"/><path d="M20.2 5.4v5.6h-5.6"/>',
+    copy:'<rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.4"/><path d="M15.2 8.4V6.2a2.4 2.4 0 0 0-2.4-2.4H6.2a2.4 2.4 0 0 0-2.4 2.4v6.6a2.4 2.4 0 0 0 2.4 2.4h2.2"/>',
+    sparkle:'<path d="M12 3.6l1.6 4.7 4.8 1.7-4.8 1.7L12 16.4l-1.6-4.7L5.6 10l4.8-1.7L12 3.6Z"/><path d="M18.4 16.2l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/>',
+    trash:'<path d="M4.8 6.8h14.4M9.6 6.8V4.6h4.8v2.2M6.6 6.8l.8 13h9.2l.8-13"/>',
+    hanger:'<path d="M12 10.4V9.2a2.4 2.4 0 1 1 4.8 0"/><path d="M12 10.4 3.8 16.2c-.8.5-.4 1.8.6 1.8h15.2c1 0 1.4-1.3.6-1.8L12 10.4Z"/>',
+    info:'<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8v.1"/>',
+    shirt:'<path d="M9 4.2 4.6 6l1.3 4.1 1.9-.6V20h8.4V9.5l1.9.6L19.4 6 15 4.2a3 3 0 0 1-6 0Z"/>'
+  };
+  function icon(name, cls){
+    return '<svg class="ic ' + (cls||'') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (PATHS[name] || '') + '</svg>';
+  }
+  function catIcon(cat){ return icon(cat === 'etc' ? 'etc' : cat); }
+  function weatherIcon(code){
+    const c = Number(code);
+    let n = 'cloud';
+    if (c === 0) n = 'sun';
+    else if (c === 1 || c === 2) n = 'cloudSun';
+    else if (c === 3) n = 'cloud';
+    else if (c === 45 || c === 48) n = 'fog';
+    else if ((c >= 51 && c <= 57) || (c >= 61 && c <= 67) || (c >= 80 && c <= 82)) n = 'rain';
+    else if ((c >= 71 && c <= 77) || c === 85 || c === 86) n = 'snow';
+    else if (c >= 95) n = 'thunder';
+    return icon(n);
+  }
+  function weatherLabel(code){
+    const c = Number(code);
+    if (c === 0) return '맑음';
+    if (c === 1) return '대체로 맑음';
+    if (c === 2) return '구름 조금';
+    if (c === 3) return '흐림';
+    if (c === 45 || c === 48) return '안개';
+    if (c >= 51 && c <= 57) return '이슬비';
+    if (c >= 61 && c <= 65) return '비';
+    if (c === 66 || c === 67) return '어는 비';
+    if (c >= 71 && c <= 77) return '눈';
+    if (c >= 80 && c <= 82) return '소나기';
+    if (c === 85 || c === 86) return '눈 소나기';
+    if (c >= 95) return '천둥·번개';
+    return '흐림';
+  }
+
+  /* ============================================================
+     유틸
+  ============================================================ */
+  const pad2 = n => String(n).padStart(2,'0');
+  const isoOf = d => d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+  function parseISO(s){ const p = String(s).split('-').map(Number); return new Date(p[0], p[1]-1, p[2] || 1); }
+  function addDays(d, n){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function todayISO(){ return isoOf(new Date()); }
+  function tomorrowISO(){ return isoOf(addDays(new Date(),1)); }
+  function fmtMD(s){ const d = parseISO(s); return (d.getMonth()+1) + '월 ' + d.getDate() + '일'; }
+  function fmtFull(s){ return fmtMD(s) + ' (' + WD[parseISO(s).getDay()] + ')'; }
+  function fmtW(s){ return WD[parseISO(s).getDay()] + '요일'; }
+  function daysBetween(a,b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+  function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function num(v, d){ const n = Number(v); return isFinite(n) ? n : d; }
+  function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+  function round1(v){ return Math.round(v*10)/10; }
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function $all(sel, root){ return Array.from((root||document).querySelectorAll(sel)); }
+
+  /* ============================================================
+     저장소
+  ============================================================ */
+  function defaultStore(){
+    return {
+      version: 1,
+      items: [],
+      outfits: {},
+      settings: {
+        city: 'seoul',
+        view: 'month',
+        tab: 'codi',
+        manual: { enabled: false, min: 8, max: 15, pop: 0, code: 1 }
+      }
+    };
+  }
+  function normItem(raw){
+    const o = raw || {};
+    const cat = CAT_LABEL[o.category] ? o.category : 'top';
+    let seasons = Array.isArray(o.seasons) ? o.seasons.filter(s => BAND_LABEL[s]) : [];
+    if (!seasons.length) seasons = BAND_ORDER.slice();
+    return {
+      id: typeof o.id === 'string' && o.id ? o.id : uid('item'),
+      name: String(o.name || '이름 없는 옷').slice(0, 60),
+      category: cat,
+      seasons: seasons,
+      photo: typeof o.photo === 'string' ? o.photo : null,
+      memo: String(o.memo || '').slice(0, 300),
+      createdAt: o.createdAt || new Date().toISOString()
+    };
+  }
+  function normOutfit(raw){
+    const o = raw || {};
+    const etc = Array.isArray(o.etc) ? o.etc.filter(x => typeof x === 'string') : [];
+    return {
+      top: o.top || null,
+      bottom: o.bottom || null,
+      outer: o.outer || null,
+      etc: etc,
+      memo: String(o.memo || '').slice(0, 500),
+      updatedAt: o.updatedAt || new Date().toISOString()
+    };
+  }
+  function normStore(d){
+    const base = defaultStore();
+    if (!d || typeof d !== 'object') return base;
+    const s = base.settings;
+    if (d.settings && typeof d.settings === 'object'){
+      if (typeof d.settings.city === 'string' && CITIES.some(c => c.id === d.settings.city)) s.city = d.settings.city;
+      if (d.settings.view === 'week' || d.settings.view === 'month') s.view = d.settings.view;
+      if (['codi','calendar','closet','settings'].indexOf(d.settings.tab) >= 0) s.tab = d.settings.tab;
+      if (d.settings.manual && typeof d.settings.manual === 'object'){
+        const m = d.settings.manual;
+        s.manual = {
+          enabled: !!m.enabled,
+          min: num(m.min, 8),
+          max: num(m.max, 15),
+          pop: clamp(num(m.pop, 0), 0, 100),
+          code: num(m.code, 1)
+        };
+      }
+    }
+    const items = Array.isArray(d.items) ? d.items.map(normItem) : [];
+    const outfits = {};
+    if (d.outfits && typeof d.outfits === 'object'){
+      Object.keys(d.outfits).forEach(k => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) outfits[k] = normOutfit(d.outfits[k]);
+      });
+    }
+    return {version: 1, items: items, outfits: outfits, settings: s};
+  }
+  function loadStore(){
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultStore();
+      return normStore(JSON.parse(raw));
+    } catch (e) {
+      console.warn('저장된 데이터를 읽지 못했습니다.', e);
+      return defaultStore();
+    }
+  }
+  let store = loadStore();
+  let storageOK = true;
+  try {
+    localStorage.setItem('__codi_probe', '1');
+    localStorage.removeItem('__codi_probe');
+  } catch (e) {
+    storageOK = false;
+  }
+  let lastSaveError = null;
+  function saveStore(){
+    if (!storageOK){
+      toast('이 브라우저에서는 기기 저장이 제한돼요. 설정에서 백업해 주세요.');
+      return false;
+    }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      lastSaveError = null;
+      return true;
+    } catch (e) {
+      lastSaveError = e;
+      toast('저장 공간이 가득 찼어요. 설정에서 백업 후 사진을 줄여 주세요.');
+      return false;
+    }
+  }
+  function storageInfo(){
+    let bytes = 0;
+    try { bytes = new Blob([localStorage.getItem(STORE_KEY) || '']).size; } catch (e) { bytes = 0; }
+    const limit = 5 * 1024 * 1024;
+    return {bytes: bytes, pct: Math.min(100, bytes / limit * 100)};
+  }
+  function fmtBytes(b){
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/1024/1024).toFixed(2) + ' MB';
+  }
+
+  /* ============================================================
+     날씨
+  ============================================================ */
+  const weather = {
+    status: 'idle',       // idle | loading | ok | error
+    days: {},             // 'YYYY-MM-DD' -> {min,max,pop,code}
+    current: null,        // {temp, code}
+    error: null,
+    fetchedAt: 0,
+    city: store.settings.city
+  };
+  function manualWeather(){
+    const m = store.settings.manual || {};
+    const lo = Math.min(num(m.min,8), num(m.max,15));
+    const hi = Math.max(num(m.min,8), num(m.max,15));
+    return {min: lo, max: hi, pop: clamp(num(m.pop,0),0,100), code: num(m.code,1), manual: true};
+  }
+  function weatherFor(dateISO){
+    const m = store.settings.manual;
+    if (m && m.enabled) return manualWeather();
+    if (weather.days[dateISO]) return Object.assign({manual:false}, weather.days[dateISO]);
+    return null;
+  }
+  function weatherCityName(){
+    const c = CITIES.filter(x => x.id === store.settings.city)[0];
+    return c ? c.name : '서울';
+  }
+  function fetchWeather(force){
+    if (weather.status === 'loading') return Promise.resolve();
+    if (!force && weather.status === 'ok' && Date.now() - weather.fetchedAt < 30*60*1000) return Promise.resolve();
+    weather.status = 'loading';
+    weather.error = null;
+    render();
+    const city = CITIES.filter(c => c.id === store.settings.city)[0] || CITIES[0];
+    const url = 'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=' + city.lat + '&longitude=' + city.lon +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode' +
+      '&current=temperature_2m,weathercode,apparent_temperature' +
+      '&timezone=Asia%2FSeoul&forecast_days=10';
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 9000);
+    return fetch(url, ctrl ? {signal: ctrl.signal, cache:'no-store'} : {cache:'no-store'})
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => {
+        const d = j && j.daily;
+        if (!d || !Array.isArray(d.time)) throw new Error('예보 형식이 올바르지 않아요');
+        const days = {};
+        d.time.forEach((t, i) => {
+          days[t] = {
+            min: num(d.temperature_2m_min[i], null),
+            max: num(d.temperature_2m_max[i], null),
+            pop: num(d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0, 0),
+            code: num(d.weathercode ? d.weathercode[i] : 3, 3)
+          };
+        });
+        weather.days = days;
+        weather.current = j.current ? {temp: num(j.current.temperature_2m, null), code: num(j.current.weathercode, 3)} : null;
+        weather.status = 'ok';
+        weather.fetchedAt = Date.now();
+        weather.city = city.id;
+      })
+      .catch(err => {
+        weather.status = 'error';
+        weather.error = (err && err.name === 'AbortError') ? '응답 시간이 길어요' : String((err && err.message) || err);
+        console.warn('날씨를 불러오지 못했습니다.', err);
+      })
+      .then(() => { clearTimeout(timer); render(); });
+  }
+  function weatherLine(w){
+    if (!w) return '';
+    return '최저 ' + Math.round(w.min) + '° · 최고 ' + Math.round(w.max) + '°' + (w.pop >= 20 ? ' · 강수 ' + Math.round(w.pop) + '%' : '');
+  }
+
+  /* ============================================================
+     추천 로직
+  ============================================================ */
+  function bandForTemp(t){
+    if (t <= 5) return 'winter';
+    if (t <= 13) return 'early';
+    if (t <= 20) return 'mid';
+    return 'summer';
+  }
+  function refTempOf(w){ return Math.round(w.min * 0.6 + w.max * 0.4); }
+  function adjacentBands(band){
+    const i = BAND_ORDER.indexOf(band);
+    const out = [band];
+    if (i > 0) out.push(BAND_ORDER[i-1]);
+    if (i < BAND_ORDER.length-1) out.push(BAND_ORDER[i+1]);
+    return out;
+  }
+  function pool(cat, band){
+    return store.items.filter(it => it.category === cat && it.seasons.indexOf(band) >= 0);
+  }
+  function recommend(dateISO, index){
+    index = index || 0;
+    const w = weatherFor(dateISO);
+    const out = {date: dateISO, weather: w, hasWeather: !!w};
+    let band;
+    if (w){
+      out.refTemp = refTempOf(w);
+      band = bandForTemp(out.refTemp);
+    } else {
+      out.refTemp = 15;
+      band = bandForTemp(15);
+    }
+    out.band = band;
+    out.rain = !!(w && w.pop >= 50);
+    const bands = adjacentBands(band);
+    let tops = [], bottoms = [], outers = [], etcs = [], usedBand = band, exact = false;
+    for (let i = 0; i < bands.length; i++){
+      const t = pool('top', bands[i]), b = pool('bottom', bands[i]), o = pool('outer', bands[i]), e = pool('etc', bands[i]);
+      if (t.length && b.length){
+        tops = t; bottoms = b; outers = o; etcs = e; usedBand = bands[i]; exact = (bands[i] === band); break;
+      }
+    }
+    out.usedBand = usedBand;
+    out.exact = exact;
+    out.counts = {top: tops.length, bottom: bottoms.length, outer: outers.length};
+    if (!tops.length || !bottoms.length){
+      out.missing = true;
+      out.missingCats = [];
+      if (!tops.length) out.missingCats.push('top');
+      if (!bottoms.length) out.missingCats.push('bottom');
+      out.tips = (BAND_TIPS[band] || []).slice();
+      if (out.rain) out.tips.unshift(RAIN_TIP);
+      return out;
+    }
+    const total = tops.length * bottoms.length * Math.max(outers.length, 1);
+    const k = ((index % total) + total) % total;
+    const top = tops[k % tops.length];
+    const bottom = bottoms[Math.floor(k / tops.length) % bottoms.length];
+    const outer = outers.length ? outers[Math.floor(k / (tops.length * bottoms.length)) % outers.length] : null;
+    const etc = etcs.length ? [etcs[k % etcs.length]] : [];
+    out.items = {top: top, bottom: bottom, outer: outer, etc: etc};
+    out.total = total;
+    out.index = index;
+    out.tips = (BAND_TIPS[band] || []).slice();
+    if (out.rain) out.tips.unshift(RAIN_TIP);
+    return out;
+  }
+
+  /* ============================================================
+     UI 상태
+  ============================================================ */
+  const ui = {
+    tab: store.settings.tab || 'codi',
+    view: store.settings.view || 'month',
+    monthAnchor: isoOf(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
+    selectedDate: todayISO(),
+    recKey: 'tomorrow',
+    recIndex: 0,
+    closetFilter: 'all',
+    draft: null,
+    picker: null,
+    itemForm: null,
+    pendingImport: null,
+    modalType: null
+  };
+
+  function recDateISO(){
+    if (ui.recKey === 'today') return todayISO();
+    if (ui.recKey === 'tomorrow') return tomorrowISO();
+    return ui.recKey;
+  }
+
+  /* ============================================================
+     공통 조각
+  ============================================================ */
+  function toast(msg){
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  function itemById(id){
+    if (!id) return null;
+    return store.items.filter(i => i.id === id)[0] || null;
+  }
+  function thumbOf(item, cls){
+    if (item && item.photo) return '<span class="thumb ' + (cls||'') + '"><img src="' + item.photo + '" alt=""></span>';
+    return '<span class="thumb ' + (cls||'') + '">' + (item ? catIcon(item.category) : icon('plus')) + '</span>';
+  }
+  function outfitSummary(outfit){
+    if (!outfit) return '';
+    const bits = [];
+    ['top','bottom','outer'].forEach(c => {
+      const it = itemById(outfit[c]);
+      if (it) bits.push(it.name);
+    });
+    (outfit.etc || []).forEach(id => {
+      const it = itemById(id);
+      if (it) bits.push(it.name);
+    });
+    return bits.join(' · ');
+  }
+  function outfitIsEmpty(o){
+    return !o || (!o.top && !o.bottom && !o.outer && !(o.etc && o.etc.length) && !o.memo);
+  }
+  function dotRow(outfit){
+    if (!outfit) return '';
+    let html = '';
+    if (outfit.top) html += '<i class="dot b1"></i>';
+    if (outfit.bottom) html += '<i class="dot b2"></i>';
+    if (outfit.outer) html += '<i class="dot b3"></i>';
+    if (!outfit.top && !outfit.bottom && !outfit.outer && (outfit.etc && outfit.etc.length)) html += '<i class="dot b3"></i>';
+    return html ? '<span class="dots">' + html + '</span>' : '';
+  }
+  function slotStrip(outfit){
+    const slots = ['top','bottom','outer'];
+    let html = '<div class="outfit-strip">';
+    slots.forEach(c => {
+      const it = itemById(outfit[c]);
+      html += '<div class="slot">' + thumbOf(it, 'sm') +
+        '<span class="slot-name">' + (it ? esc(it.name) : '<span class="faint">' + CAT_LABEL[c] + ' 없음</span>') + '</span></div>';
+    });
+    const extras = (outfit.etc || []).map(itemById).filter(Boolean);
+    if (extras.length){
+      html += '<div class="slot">' + thumbOf(extras[0], 'sm') +
+        '<span class="slot-name">' + (extras.length > 1 ? esc(extras[0].name) + ' 외 ' + (extras.length-1) : esc(extras[0].name)) + '</span></div>';
+    }
+    return html + '</div>';
+  }
+
+  /* ============================================================
+     렌더 - 공통
+  ============================================================ */
+  function render(){
+    const today = todayISO();
+    const tl = document.getElementById('todayLine');
+    if (tl){
+      let s = fmtMD(today) + ' ' + fmtW(today);
+      if (weather.status === 'ok' && weather.current && weather.current.temp != null){
+        s += ' · ' + weatherLabel(weather.current.code) + ' ' + Math.round(weather.current.temp) + '°';
+      } else if (store.settings.manual && store.settings.manual.enabled){
+        const m = manualWeather();
+        s += ' · 직접 입력 ' + Math.round(m.min) + '°/' + Math.round(m.max) + '°';
+      }
+      tl.textContent = s;
+    }
+    $all('#tabs .tab').forEach(b => {
+      const on = b.dataset.arg === ui.tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const view = document.getElementById('view');
+    if (!view) return;
+    let html = '';
+    if (ui.tab === 'codi') html = renderCodi();
+    else if (ui.tab === 'calendar') html = renderCalendar();
+    else if (ui.tab === 'closet') html = renderCloset();
+    else html = renderSettings();
+    view.innerHTML = html;
+  }
+
+  /* ============================================================
+     렌더 - 코디 탭
+  ============================================================ */
+  function renderCodi(){
+    const today = todayISO();
+    const tm = tomorrowISO();
+    const tmOutfit = store.outfits[tm];
+    const todayOutfit = store.outfits[today];
+    const tw = weatherFor(tm);
+    let html = '<div class="stack">';
+
+    // 내일 코디 카드
+    html += '<section class="card hero">';
+    html += '<div class="hero-top"><div><p class="eyebrow">내일 코디</p>' +
+      '<h2 class="h-title">' + fmtFull(tm) + '</h2></div>';
+    html += '<div class="hero-weather">';
+    if (tw){
+      html += '<strong>' + Math.round(tw.min) + '° / ' + Math.round(tw.max) + '°</strong>' +
+        weatherIcon(tw.code) + weatherLabel(tw.code) + (tw.pop >= 20 ? ' · 강수 ' + Math.round(tw.pop) + '%' : '');
+    } else {
+      html += '<strong class="faint">날씨 미확인</strong>기온을 확인해 보세요';
+    }
+    html += '</div></div>';
+
+    if (tmOutfit && !outfitIsEmpty(tmOutfit)){
+      html += slotStrip(tmOutfit);
+      if (tmOutfit.memo) html += '<p class="small muted" style="margin-top:-4px">' + esc(tmOutfit.memo) + '</p>';
+      html += '<div class="btn-row"><button class="btn sm" data-act="open-editor" data-arg="' + tm + '">수정</button>' +
+        '<button class="btn sm ghost" data-act="open-history" data-arg="' + tm + '">다른 날 코디에서 불러오기</button></div>';
+    } else {
+      html += '<div class="hero-empty">아직 내일 입을 옷을 정하지 않았어요.<br>지금 골라 두면 아침이 가벼워져요.</div>';
+      html += '<div class="btn-row"><button class="btn primary" data-act="open-editor" data-arg="' + tm + '">' + icon('plus') + '내일 코디 세팅</button>' +
+        '<button class="btn" data-act="rec-save" data-arg="' + tm + '">추천으로 바로 저장</button></div>';
+    }
+    html += '</section>';
+
+    // 날씨
+    html += renderWeatherCard();
+
+    // 추천
+    html += renderRecCard();
+
+    // 오늘 코디
+    html += '<section class="card">';
+    html += '<div class="card-head" style="margin-bottom:10px"><div><p class="eyebrow" style="margin-bottom:2px">오늘</p>' +
+      '<h2 class="h-title" style="font-size:16px">' + fmtFull(today) + '</h2></div>' +
+      '<button class="btn sm ghost" data-act="open-editor" data-arg="' + today + '">' + (todayOutfit && !outfitIsEmpty(todayOutfit) ? '수정' : '코디 세팅') + '</button></div>';
+    if (todayOutfit && !outfitIsEmpty(todayOutfit)){
+      html += slotStrip(todayOutfit);
+      if (todayOutfit.memo) html += '<p class="small muted" style="margin-top:10px">' + esc(todayOutfit.memo) + '</p>';
+    } else {
+      html += '<p class="small muted">오늘 코디는 아직 비어 있어요. 입은 옷을 남겨 두면 다음에 참고하기 좋아요.</p>';
+    }
+    html += '</section>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function renderWeatherCard(){
+    let html = '<section class="card">';
+    html += '<div class="card-head"><div><p class="eyebrow" style="margin-bottom:2px">날씨</p>' +
+      '<h2 style="font-size:14px;font-weight:700;letter-spacing:-.02em">' + esc(weatherCityName()) + ' · 이번 주</h2></div>';
+    html += '<div class="btn-row">' +
+      '<button class="icon-btn" data-act="weather-refresh" title="날씨 새로고침" aria-label="날씨 새로고침">' + icon('refresh') + '</button>' +
+      '</div></div>';
+
+    if (weather.status === 'ok'){
+      html += '<div class="weather-grid">';
+      for (let i = 0; i < 7; i++){
+        const d = isoOf(addDays(new Date(), i));
+        const w = weather.days[d];
+        if (!w){
+          html += '<div class="wday"><span class="wd">' + WD[parseISO(d).getDay()] + '<b>' + parseISO(d).getDate() + '</b></span><span class="temp faint">-</span></div>';
+          continue;
+        }
+        html += '<div class="wday' + (i === 0 ? ' today' : '') + '">' +
+          '<span class="wd">' + WD[parseISO(d).getDay()] + '<b>' + parseISO(d).getDate() + '</b></span>' +
+          weatherIcon(w.code) +
+          '<span class="temp">' + Math.round(w.max) + '°<span> / ' + Math.round(w.min) + '°</span></span>' +
+          '<span class="pop">' + (w.pop >= 20 ? '☂ ' + Math.round(w.pop) + '%' : ' ') + '</span>' +
+          '</div>';
+      }
+      html += '</div>';
+      html += '<div class="weather-note">' + icon('info') + '<span>Open-Meteo 예보 · ' + esc(weatherCityName()) + ' 기준</span></div>';
+    } else if (weather.status === 'loading' || weather.status === 'idle'){
+      html += '<p class="small muted">날씨를 불러오는 중이에요…</p>';
+    } else {
+      html += '<p class="small muted">날씨를 불러오지 못했어요. (오프라인이거나 네트워크가 막힌 상태예요.)<br>아래에서 기온을 직접 넣으면 추천은 그대로 받을 수 있어요.</p>';
+    }
+
+    // 수동 입력
+    const m = store.settings.manual || {};
+    if (m.enabled){
+      html += '<div class="manual-panel"><div class="inline-inputs"><span class="badge dark">직접 입력 사용 중</span>' +
+        '<span>' + Math.round(manualWeather().min) + '° / ' + Math.round(manualWeather().max) + '° · ' + weatherLabel(m.code) + '</span>' +
+        '<button class="link" data-act="manual-off" style="margin-left:auto">해제</button></div>';
+      html += '<div class="inline-inputs" style="margin-top:10px">' +
+        '<label>최저 <input class="input sm" id="mMin" type="number" value="' + Math.round(m.min) + '" inputmode="numeric"> °C</label>' +
+        '<label>최고 <input class="input sm" id="mMax" type="number" value="' + Math.round(m.max) + '" inputmode="numeric"> °C</label>' +
+        '<label>강수 <input class="input sm" id="mPop" type="number" value="' + Math.round(m.pop) + '" inputmode="numeric"> %</label>' +
+        '<select class="input" id="mCode" style="width:auto;height:34px;font-size:12.5px">' +
+          [1,2,3,61,71,95].map(c => '<option value="' + c + '"' + (Number(m.code) === c ? ' selected' : '') + '>' + weatherLabel(c) + '</option>').join('') +
+        '</select>' +
+        '<button class="btn sm" data-act="manual-apply">적용</button></div></div>';
+    } else {
+      html += '<div class="manual-panel"><div class="inline-inputs">' +
+        '<span class="small muted">예보가 없을 때는 직접 입력할 수 있어요.</span>' +
+        '<button class="link" data-act="manual-on" style="margin-left:auto">기온 직접 입력</button></div></div>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function renderRecCard(){
+    const dateISO = recDateISO();
+    const r = recommend(dateISO, ui.recIndex);
+    const w = r.weather;
+    let html = '<section class="card">';
+    html += '<div class="rec-head"><div><p class="eyebrow" style="margin-bottom:2px">추천 코디</p>' +
+      '<h2 style="font-size:14px;font-weight:700;letter-spacing:-.02em">' + fmtFull(dateISO) + '</h2></div>';
+    html += '<div class="seg" role="tablist">' +
+      '<button class="' + (ui.recKey === 'today' ? 'active' : '') + '" data-act="rec-day" data-arg="today">오늘</button>' +
+      '<button class="' + (ui.recKey === 'tomorrow' ? 'active' : '') + '" data-act="rec-day" data-arg="tomorrow">내일</button>' +
+      '</div></div>';
+
+    if (w){
+      html += '<p class="rec-basis">' + weatherIcon(w.code) + weatherLabel(w.code) + ' · ' + weatherLine(w) +
+        (w.manual ? ' <span class="badge">직접 입력</span>' : '') + '<br>' +
+        '체감 기준 <b>' + Math.round(r.refTemp) + '°</b> → <b>' + BAND_LABEL[r.band] + '</b> (' + BAND_RANGE[r.band] + ')</p>';
+    } else {
+      html += '<p class="rec-basis">예보가 없어 임시로 <b>15° · 간절기</b> 기준으로 골랐어요. 기온을 직접 넣으면 더 정확해져요.</p>';
+      html += '<div class="inline-inputs" style="margin-top:10px">' +
+        '<label>최저 <input class="input sm" id="mMin" type="number" inputmode="numeric" placeholder="4"> °C</label>' +
+        '<label>최고 <input class="input sm" id="mMax" type="number" inputmode="numeric" placeholder="15"> °C</label>' +
+        '<label>강수 <input class="input sm" id="mPop" type="number" inputmode="numeric" placeholder="0"> %</label>' +
+        '<button class="btn sm" data-act="manual-apply">적용</button></div>';
+    }
+
+    if (r.missing){
+      html += '<div class="guide" style="margin-top:12px">' +
+        '<p style="font-size:13px;font-weight:600;margin-bottom:6px">' + (r.missingCats.indexOf('top') >= 0 ? '상의' : '하의') + '가 옷장에 없어요</p>' +
+        '<p class="small muted" style="margin-bottom:10px">' + BAND_LABEL[r.band] + '에 맞는 옷을 옷장에 추가하면 조합을 바로 추천해 드려요.</p>' +
+        '<div class="btn-row"><button class="btn sm primary" data-act="item-new" data-arg="' + (r.missingCats[0] || 'top') + '">' + icon('plus') + '옷 추가</button>' +
+        '<button class="btn sm" data-act="tab" data-arg="closet">옷장 보기</button></div></div>';
+      html += '<ul class="tips" style="margin-top:14px">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    } else {
+      const it = r.items;
+      html += '<div class="rec-items">';
+      [['top', it.top], ['bottom', it.bottom], ['outer', it.outer]].forEach(pair => {
+        const cat = pair[0], item = pair[1];
+        html += '<div class="rec-item"><span class="ph">' + (item && item.photo
+          ? '<img src="' + item.photo + '" alt="">' : (item ? catIcon(cat) : icon('minus'))) + '</span>' +
+          '<span class="meta"><span class="cat">' + CAT_LABEL[cat] + '</span>' +
+          '<span class="nm" style="display:block">' + (item ? esc(item.name) : '<span class="faint">없음</span>') + '</span></span></div>';
+      });
+      html += '</div>';
+      if (it.etc && it.etc.length){
+        html += '<div class="inline-inputs" style="margin:-4px 0 10px">' + it.etc.map(e => '<span class="badge outline">' + esc(e.name) + '</span>').join(' ') + '</div>';
+      }
+      if (!r.exact){
+        html += '<p class="small faint" style="margin-bottom:10px">' + BAND_LABEL[r.band] + ' 옷이 부족해 ' + BAND_LABEL[r.usedBand] + ' 옷으로 골랐어요.</p>';
+      }
+      html += '<div class="btn-row" style="margin-bottom:12px">' +
+        '<button class="btn sm" data-act="rec-next">' + icon('refresh') + '다른 조합 보기</button>' +
+        '<button class="btn sm primary" data-act="rec-save" data-arg="' + dateISO + '">' + icon('check') + '이 조합으로 저장</button></div>';
+      html += '<ul class="tips">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  /* ============================================================
+     렌더 - 캘린더
+  ============================================================ */
+  function renderCalendar(){
+    const anchor = parseISO(ui.monthAnchor);
+    const y = anchor.getFullYear(), mo = anchor.getMonth();
+    let html = '<div class="stack">';
+    html += '<section class="card">';
+    html += '<div class="cal-toolbar">' +
+      '<div style="display:flex;align-items:center;gap:4px">' +
+        '<button class="icon-btn" data-act="cal-prev" aria-label="이전 달">' + icon('left') + '</button>' +
+        '<span class="cal-month">' + y + '년 ' + (mo+1) + '월</span>' +
+        '<button class="icon-btn" data-act="cal-next" aria-label="다음 달">' + icon('right') + '</button>' +
+      '</div>' +
+      '<div class="seg">' +
+        '<button class="' + (ui.view === 'month' ? 'active' : '') + '" data-act="cal-view" data-arg="month">월간</button>' +
+        '<button class="' + (ui.view === 'week' ? 'active' : '') + '" data-act="cal-view" data-arg="week">주간</button>' +
+      '</div></div>';
+
+    html += '<div class="cal-weekhead">' + WD.map(d => '<span>' + d + '</span>').join('') + '</div>';
+
+    if (ui.view === 'month'){
+      const first = new Date(y, mo, 1);
+      const dim = new Date(y, mo+1, 0).getDate();
+      const lead = first.getDay();
+      const total = Math.ceil((lead + dim) / 7) * 7;
+      html += '<div class="cal-grid">';
+      for (let i = 0; i < total; i++){
+        const d = new Date(y, mo, 1 - lead + i);
+        const ds = isoOf(d);
+        const out = d.getMonth() !== mo;
+        const o = store.outfits[ds];
+        const w = weather.days[ds];
+        const cls = ['cal-cell'];
+        if (out) cls.push('out');
+        if (ds === todayISO()) cls.push('today');
+        if (ds === ui.selectedDate) cls.push('sel');
+        html += '<button class="' + cls.join(' ') + '" data-act="select-date" data-arg="' + ds + '" aria-label="' + fmtFull(ds) + '">' +
+          '<span class="d">' + d.getDate() + '</span>' +
+          dotRow(o) +
+          (w ? '<span class="w">' + Math.round(w.max) + '°</span>' : '') +
+          '</button>';
+      }
+      html += '</div>';
+    } else {
+      const sel = parseISO(ui.selectedDate);
+      const start = addDays(sel, -sel.getDay());
+      html += '<div class="week-grid">';
+      for (let i = 0; i < 7; i++){
+        const d = addDays(start, i);
+        const ds = isoOf(d);
+        const o = store.outfits[ds];
+        const w = weather.days[ds];
+        const cls = ['week-cell'];
+        if (ds === todayISO()) cls.push('today');
+        if (ds === ui.selectedDate) cls.push('sel');
+        html += '<button class="' + cls.join(' ') + '" data-act="select-date" data-arg="' + ds + '">' +
+          '<span class="wd">' + WD[d.getDay()] + '</span>' +
+          '<span class="d">' + d.getDate() + '</span>' +
+          '<span class="mini">' + (o && !outfitIsEmpty(o) ? '<span style="color:inherit">●</span>' : '') +
+          (w ? '<br>' + Math.round(w.max) + '°/' + Math.round(w.min) + '°' : '') + '</span>' +
+          '</button>';
+      }
+      html += '</div>';
+    }
+
+    // 선택한 날짜 패널
+    const selISO = ui.selectedDate;
+    const so = store.outfits[selISO];
+    const sw = weatherFor(selISO);
+    html += '<div class="day-panel">';
+    html += '<div class="day-panel-head"><div><div class="h">' + fmtFull(selISO) + '</div>' +
+      '<div class="small muted">' + (sw ? weatherLabel(sw.code) + ' · ' + weatherLine(sw) : '예보 없음') + '</div></div>' +
+      '<div class="btn-row">' +
+        '<button class="btn sm" data-act="open-editor" data-arg="' + selISO + '">' + (so && !outfitIsEmpty(so) ? '수정' : '코디 세팅') + '</button>' +
+      '</div></div>';
+    if (so && !outfitIsEmpty(so)){
+      html += slotStrip(so);
+      if (so.memo) html += '<p class="small muted" style="margin-top:10px">' + esc(so.memo) + '</p>';
+      html += '<div class="btn-row" style="margin-top:10px"><button class="btn sm ghost" data-act="open-history" data-arg="' + selISO + '">' + icon('copy') + '다른 날 코디 불러오기</button></div>';
+    } else {
+      html += '<p class="small muted">이 날의 코디가 아직 없어요.</p>';
+    }
+    html += '</div>';
+    html += '</section>';
+
+    html += '<section class="card pad-sm" style="display:flex;gap:8px;align-items:center;justify-content:space-between">' +
+      '<div><div style="font-size:13px;font-weight:600">내일 코디를 미리 세팅할까요?</div>' +
+      '<div class="small muted">' + fmtFull(tomorrowISO()) + '</div></div>' +
+      '<button class="btn sm primary" data-act="open-editor" data-arg="' + tomorrowISO() + '">내일 세팅</button></section>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ============================================================
+     렌더 - 옷장
+  ============================================================ */
+  function renderCloset(){
+    const counts = {all: store.items.length, top:0, bottom:0, outer:0, etc:0};
+    store.items.forEach(i => { counts[i.category] = (counts[i.category]||0) + 1; });
+    let html = '<div class="stack">';
+    html += '<div class="closet-toolbar"><div class="chips">' +
+      ['all'].concat(CATS.map(c => c.key)).map(k => {
+        const label = k === 'all' ? '전체' : CAT_LABEL[k];
+        return '<button class="chip ' + (ui.closetFilter === k ? 'active' : '') + '" data-act="closet-filter" data-arg="' + k + '">' +
+          label + ' <span class="count">' + (counts[k] || 0) + '</span></button>';
+      }).join('') +
+      '</div><button class="btn sm primary" data-act="item-new">' + icon('plus') + '옷 추가</button></div>';
+
+    if (!store.items.length){
+      html += '<div class="empty-state">' + icon('hanger') +
+        '<h3>아직 옷장이 비어 있어요</h3>' +
+        '<p>가진 옷을 등록하면 날씨와 기온에 맞는 조합을 추천해 드려요. 먼저 샘플로 둘러보셔도 좋아요.</p>' +
+        '<div class="btn-row" style="justify-content:center">' +
+          '<button class="btn primary" data-act="item-new">' + icon('plus') + '첫 옷 추가</button>' +
+          '<button class="btn" data-act="sample-fill">샘플 옷 채우기</button>' +
+        '</div></div>';
+    } else {
+      const list = store.items.filter(i => ui.closetFilter === 'all' || i.category === ui.closetFilter);
+      if (!list.length){
+        html += '<div class="empty-state">' + icon('hanger') + '<h3>이 카테고리는 비어 있어요</h3>' +
+          '<p>' + (ui.closetFilter === 'all' ? '' : CAT_LABEL[ui.closetFilter] + ' 옷을 추가해 보세요.') + '</p>' +
+          '<button class="btn sm primary" data-act="item-new" data-arg="' + (ui.closetFilter === 'all' ? 'top' : ui.closetFilter) + '">' + icon('plus') + '옷 추가</button></div>';
+      } else {
+        html += '<div class="closet-grid">' + list.map(itemCard).join('') + '</div>';
+      }
+      html += '<p class="small faint" style="margin-top:14px">총 ' + store.items.length + '벌 · 사진은 기기에 약 560px JPEG로 압축해 저장돼요.</p>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function itemCard(it){
+    return '<article class="item-card">' +
+      '<div class="item-photo">' + (it.photo ? '<img src="' + it.photo + '" alt="">' : catIcon(it.category)) +
+        '<span class="cat-tag">' + CAT_LABEL[it.category] + '</span></div>' +
+      '<div class="item-body">' +
+        '<div class="item-name">' + esc(it.name) + '</div>' +
+        '<div class="badges">' + it.seasons.map(s => '<span class="badge">' + BAND_LABEL[s].split('·')[0] + '</span>').join('') + '</div>' +
+        (it.memo ? '<div class="item-memo">' + esc(it.memo) + '</div>' : '') +
+        '<div class="item-foot"><button class="link" data-act="item-edit" data-arg="' + it.id + '">수정</button>' +
+        '<button class="link" data-act="item-del" data-arg="' + it.id + '" style="color:var(--faint)">삭제</button></div>' +
+      '</div></article>';
+  }
+
+  /* ============================================================
+     렌더 - 설정
+  ============================================================ */
+  function renderSettings(){
+    const info = storageInfo();
+    const m = store.settings.manual || {};
+    let html = '<div class="stack">';
+
+    html += '<section class="card"><div class="card-head" style="margin-bottom:6px"><h2 style="font-size:14px;font-weight:700">날씨 지역</h2></div>' +
+      '<div class="setting-row"><div><div class="label">기준 도시</div><div class="desc">이 도시의 예보로 코디를 추천해요.</div></div>' +
+      '<select class="input" id="citySelect" style="width:132px">' + CITIES.map(c => '<option value="' + c.id + '"' + (store.settings.city === c.id ? ' selected' : '') + '>' + c.name + '</option>').join('') + '</select></div>' +
+      '<div class="setting-row"><div><div class="label">기온 직접 입력</div><div class="desc">예보를 못 불러올 때 사용해요. 켜면 추천이 이 기온을 기준으로 계산돼요.</div></div>' +
+      '<button class="btn sm' + (m.enabled ? ' primary' : '') + '" data-act="manual-toggle">' + (m.enabled ? '사용 중' : '켜기') + '</button></div>' +
+      '</section>';
+
+    html += '<section class="card"><div class="card-head" style="margin-bottom:6px"><h2 style="font-size:14px;font-weight:700">백업 · 복원</h2></div>' +
+      '<div class="setting-row"><div><div class="label">내보내기</div><div class="desc">옷장·코디·설정 전체를 JSON 파일로 저장해요. 기기를 바꿀 때 이 파일을 불러오세요.</div></div>' +
+      '<button class="btn sm" data-act="export">' + icon('download') + '내보내기</button></div>' +
+      '<div class="setting-row"><div><div class="label">불러오기</div><div class="desc">백업 파일을 병합하거나 덮어쓸 수 있어요.</div></div>' +
+      '<button class="btn sm" data-act="import-open">' + icon('upload') + '불러오기</button></div>' +
+      '</section>';
+
+    html += '<section class="card"><div class="card-head" style="margin-bottom:6px"><h2 style="font-size:14px;font-weight:700">데이터</h2></div>' +
+      '<div class="setting-row"><div><div class="label">샘플 옷 채우기</div><div class="desc">기본 아이템 17벌을 넣어 사용법을 바로 확인할 수 있어요.</div></div>' +
+      '<button class="btn sm" data-act="sample-fill">채우기</button></div>' +
+      '<div class="setting-row"><div><div class="label">저장 공간</div>' +
+      '<div class="desc">' + fmtBytes(info.bytes) + ' 사용 중 (브라우저 한도 약 5MB) · ' + info.pct.toFixed(1) + '%</div>' +
+      '<div class="usage-bar"><i style="width:' + Math.max(1.5, info.pct).toFixed(1) + '%"></i></div></div>' +
+      '<span class="small faint">' + store.items.length + '벌 · ' + Object.keys(store.outfits).length + '일</span></div>' +
+      '<div class="setting-row"><div><div class="label">전체 삭제</div><div class="desc">옷장과 코디를 모두 지워요. 되돌릴 수 없으니 먼저 백업해 주세요.</div></div>' +
+      '<button class="btn sm danger" data-act="reset-data">삭제</button></div>' +
+      '</section>';
+
+    html += '<section class="card flat"><p class="note">' +
+      '<b>저장 위치</b> · 모든 데이터는 이 브라우저(기기)에만 저장돼요. 서버로 보내지 않고 로그인도 필요 없어요.<br><br>' +
+      '<b>백업</b> · 브라우저 데이터를 지우거나 기기를 바꾸기 전에 꼭 <b>내보내기</b>로 JSON 파일을 저장해 두세요.<br><br>' +
+      '<b>아이폰 팁</b> · 사파리에서 공유 → 홈 화면에 추가를 하면 앱처럼 열 수 있어요. 파일 미리보기(Quick Look)로 열면 저장이 안 될 수 있으니 사파리나 PC 브라우저에서 열어 주세요.</p></section>';
+
+    html += '</div>';
+    return html;
+  }
+
+  /* ============================================================
+     모달 공통
+  ============================================================ */
+  function modalRoot(){ return document.getElementById('modalRoot'); }
+  function closeModal(){
+    modalRoot().innerHTML = '';
+    ui.modalType = null;
+    document.body.style.overflow = '';
+  }
+  function openModal(html, type){
+    modalRoot().innerHTML = '<div class="modal" data-act="modal-backdrop"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+    ui.modalType = type;
+    document.body.style.overflow = 'hidden';
+  }
+  function sheetHead(title, opts){
+    opts = opts || {};
+    return '<div class="sheet-head">' +
+      '<button class="btn sm ghost" data-act="' + (opts.backAct || 'modal-close') + '">' + (opts.backLabel || '닫기') + '</button>' +
+      '<h3>' + esc(title) + '</h3>' +
+      '<button class="btn sm ' + (opts.actionClass || '') + '" data-act="' + (opts.actionAct || 'noop') + '" ' + (opts.actionAct ? '' : 'style="visibility:hidden"') + '>' + (opts.actionLabel || '저장') + '</button>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     코디 편집
+  ============================================================ */
+  function openEditor(dateISO){
+    const existing = store.outfits[dateISO];
+    ui.draft = existing ? normOutfit(existing) : {top:null, bottom:null, outer:null, etc:[], memo:'', updatedAt:null};
+    ui.draft.date = dateISO;
+    ui.draft.isNew = !existing;
+    renderEditor();
+  }
+  function renderEditor(){
+    const d = ui.draft;
+    if (!d) return;
+    const w = weatherFor(d.date);
+    const band = w ? bandForTemp(refTempOf(w)) : null;
+    const slots = [
+      {cat:'top', label:'상의', item: itemById(d.top)},
+      {cat:'bottom', label:'하의', item: itemById(d.bottom)},
+      {cat:'outer', label:'외투', item: itemById(d.outer)},
+      {cat:'etc', label:'기타', item: null, count: (d.etc||[]).length}
+    ];
+    let html = sheetHead(fmtFull(d.date), {backLabel:'취소'});
+    html += '<div class="sheet-body">';
+    html += '<p class="small muted" style="margin-bottom:14px">' +
+      (w ? weatherLabel(w.code) + ' · ' + weatherLine(w) + (band ? ' · <b style="color:var(--text)">' + BAND_LABEL[band] + '</b> 기준' : '')
+         : '이 날짜의 예보가 없어요. 옷장에서 직접 골라 주세요.') + '</p>';
+
+    html += '<div class="slot-grid">';
+    slots.forEach(s => {
+      if (s.cat === 'etc'){
+        const chosen = (d.etc || []).map(itemById).filter(Boolean);
+        html += '<button class="slot-tile' + (chosen.length ? '' : ' empty') + '" data-act="slot-pick" data-arg="etc">' +
+          (chosen.length ? (chosen[0].photo ? '<span class="thumb"><img src="' + chosen[0].photo + '" alt=""></span>' : '<span class="thumb">' + catIcon('etc') + '</span>')
+                        : '<span class="thumb">' + icon('plus') + '</span>') +
+          '<span class="cat">기타</span><span class="nm">' + (chosen.length ? esc(chosen[0].name) + (chosen.length > 1 ? ' 외 ' + (chosen.length-1) : '') : '선택') + '</span></button>';
+      } else {
+        const it = s.item;
+        html += '<button class="slot-tile' + (it ? '' : ' empty') + '" data-act="slot-pick" data-arg="' + s.cat + '">' +
+          (it ? (it.photo ? '<span class="thumb"><img src="' + it.photo + '" alt=""></span>' : '<span class="thumb">' + catIcon(s.cat) + '</span>')
+              : '<span class="thumb">' + icon('plus') + '</span>') +
+          '<span class="cat">' + s.label + '</span><span class="nm">' + (it ? esc(it.name) : '선택') + '</span></button>';
+      }
+    });
+    html += '</div>';
+
+    html += '<div class="btn-row" style="margin:12px 0 18px">' +
+      '<button class="btn sm ghost" data-act="open-history" data-arg="' + d.date + '">' + icon('copy') + '이전 코디에서 불러오기</button>' +
+      '<button class="btn sm ghost" data-act="rec-fill" data-arg="' + d.date + '">' + icon('sparkle') + '추천 조합 넣기</button>' +
+      '</div>';
+
+    html += '<label class="field"><span>메모 <em>선택</em></span>' +
+      '<textarea class="input" id="outfitMemo" placeholder="예: 출근, 점심 약속 / 우산 챙기기">' + esc(d.memo || '') + '</textarea></label>';
+    html += '</div>';
+
+    html += '<div class="sheet-foot">' +
+      (d.isNew ? '' : '<button class="btn danger" data-act="outfit-delete" data-arg="' + d.date + '">삭제</button>') +
+      '<button class="btn primary" data-act="outfit-save" data-arg="' + d.date + '">저장</button></div>';
+    openModal(html, 'editor');
+  }
+
+  function openPicker(cat){
+    const d = ui.draft;
+    if (!d) return;
+    ui.picker = {cat: cat, chosen: new Set(cat === 'etc' ? (d.etc||[]) : [])};
+    renderPicker();
+  }
+  function renderPicker(){
+    const d = ui.draft;
+    if (!d || !ui.picker) return;
+    const cat = ui.picker.cat;
+    const w = weatherFor(d.date);
+    const band = w ? bandForTemp(refTempOf(w)) : null;
+    const items = store.items.filter(i => i.category === cat);
+    const sorted = items.slice().sort((a, b) => {
+      const sa = band && a.seasons.indexOf(band) >= 0 ? 0 : 1;
+      const sb = band && b.seasons.indexOf(band) >= 0 ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    let html = sheetHead(CAT_LABEL[cat] + ' 고르기', {backLabel:'뒤로', backAct:'picker-back'});
+    html += '<div class="sheet-body">';
+    if (band) html += '<p class="small muted" style="margin-bottom:12px">' + BAND_LABEL[band] + '에 맞는 옷을 먼저 보여 드려요.</p>';
+    if (!sorted.length){
+      html += '<div class="empty-state" style="padding:28px 16px">' + catIcon(cat) + '<h3>' + CAT_LABEL[cat] + ' 옷이 없어요</h3>' +
+        '<p>옷을 등록하면 여기에서 바로 고를 수 있어요.</p>' +
+        '<button class="btn sm primary" data-act="item-new" data-arg="' + cat + '">' + icon('plus') + '옷 추가</button></div>';
+    } else {
+      if (cat !== 'etc'){
+        html += '<button class="pick-row" data-act="pick-none"><span class="thumb">' + icon('minus') + '</span>' +
+          '<span class="grow"><span class="nm">선택 안 함</span></span></button>';
+        html += '<div style="height:6px"></div>';
+      }
+      html += '<div class="pick-list">' + sorted.map(it => {
+        const on = cat === 'etc' ? ui.picker.chosen.has(it.id)
+          : (ui.draft[cat] === it.id);
+        return '<button class="pick-row' + (on ? ' on' : '') + '" data-act="pick-item" data-arg="' + it.id + '">' +
+          thumbOf(it, 'sm') +
+          '<span class="grow"><span class="nm">' + esc(it.name) + '</span>' +
+          '<span class="badges">' + it.seasons.map(s => '<span class="badge">' + BAND_LABEL[s].split('·')[0] + '</span>').join('') + '</span></span>' +
+          '<span class="tick">' + icon('check') + '</span></button>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+    if (cat === 'etc' && sorted.length){
+      html += '<div class="sheet-foot"><button class="btn primary" data-act="picker-done">완료 (' + ui.picker.chosen.size + ')</button></div>';
+    }
+    openModal(html, 'picker');
+  }
+
+  /* ============================================================
+     옷 등록/수정
+  ============================================================ */
+  function openItemForm(id, presetCat){
+    const it = id ? itemById(id) : null;
+    ui.itemForm = {
+      id: id || null,
+      photo: it ? (it.photo || null) : null,
+      category: it ? it.category : (CAT_LABEL[presetCat] ? presetCat : 'top'),
+      seasons: it ? it.seasons.slice() : [],
+      fromPicker: ui.modalType === 'picker'
+    };
+    let html = sheetHead(it ? '옷 수정' : '옷 추가', {backLabel:'취소'});
+    html += '<div class="sheet-body">';
+    html += '<div class="field"><span>사진 <em>선택</em></span><div class="photo-row">' +
+      '<div class="photo-preview" id="photoPreview">' + (ui.itemForm.photo ? '<img src="' + ui.itemForm.photo + '" alt="">' : icon('hanger')) + '</div>' +
+      '<div class="btn-row"><button class="btn sm" data-act="photo-pick">사진 선택</button>' +
+      (ui.itemForm.photo ? '<button class="btn sm ghost" data-act="photo-remove">지우기</button>' : '') + '</div>' +
+      '<input type="file" id="photoInput" accept="image/*" style="display:none">' +
+      '</div><p class="small faint" style="margin-top:6px">자동으로 560px·JPEG로 줄여 저장해요.</p></div>';
+
+    html += '<label class="field"><span>옷 이름</span><input class="input" id="fName" maxlength="60" placeholder="예: 블랙 롱코트" value="' + esc(it ? it.name : '') + '"></label>';
+
+    html += '<div class="field"><span>카테고리</span><div class="chips" id="fCat">' +
+      CATS.map(c => '<button type="button" class="chip ' + (ui.itemForm.category === c.key ? 'active' : '') + '" data-act="form-cat" data-arg="' + c.key + '">' + c.label + '</button>').join('') +
+      '</div></div>';
+
+    html += '<div class="field"><span>어울리는 기온대 <em>복수 선택</em></span><div class="chips" id="fBands">' +
+      BANDS.map(b => '<button type="button" class="chip ' + (ui.itemForm.seasons.indexOf(b.key) >= 0 ? 'active' : '') + '" data-act="form-band" data-arg="' + b.key + '">' + b.label + ' <span class="count">' + b.range + '</span></button>').join('') +
+      '</div></div>';
+
+    html += '<label class="field"><span>메모 <em>선택</em></span><textarea class="input" id="fMemo" maxlength="300" placeholder="예: 출근용, 세탁 필요">' + esc(it ? it.memo : '') + '</textarea></label>';
+    html += '</div>';
+    html += '<div class="sheet-foot"><button class="btn primary" data-act="item-save">저장</button></div>';
+    openModal(html, 'item');
+
+    const input = document.getElementById('photoInput');
+    if (input){
+      input.addEventListener('change', function(){
+        const file = input.files && input.files[0];
+        if (!file) return;
+        fileToCompressedDataUrl(file, 560, 0.72).then(dataUrl => {
+          ui.itemForm.photo = dataUrl;
+          const pv = document.getElementById('photoPreview');
+          if (pv) pv.innerHTML = '<img src="' + dataUrl + '" alt="">';
+          toast('사진을 줄여서 넣었어요');
+        }).catch(err => {
+          toast('사진을 넣지 못했어요: ' + (err && err.message ? err.message : '알 수 없는 오류'));
+        });
+      });
+    }
+  }
+
+  function fileToCompressedDataUrl(file, maxSide, quality){
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(file.type)) return reject(new Error('이미지 파일이 아니에요'));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('파일을 읽지 못했어요'));
+      reader.onload = function(){
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지를 열지 못했어요'));
+        img.onload = function(){
+          const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          const scale = Math.min(1, maxSide / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+          catch (e) { reject(new Error('사진을 변환하지 못했어요')); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function saveItemForm(){
+    const nameEl = document.getElementById('fName');
+    const memoEl = document.getElementById('fMemo');
+    const name = (nameEl ? nameEl.value : '').trim();
+    if (!name){ toast('옷 이름을 입력해 주세요'); if (nameEl) nameEl.focus(); return; }
+    if (!ui.itemForm.seasons.length){ toast('어울리는 기온대를 하나 이상 골라 주세요'); return; }
+    const data = {
+      name: name,
+      category: ui.itemForm.category,
+      seasons: ui.itemForm.seasons.slice(),
+      photo: ui.itemForm.photo,
+      memo: (memoEl ? memoEl.value : '').trim()
+    };
+    if (ui.itemForm.id){
+      const idx = store.items.findIndex(i => i.id === ui.itemForm.id);
+      if (idx >= 0) store.items[idx] = Object.assign(store.items[idx], data);
+    } else {
+      store.items.push(normItem(Object.assign({id: uid('item'), createdAt: new Date().toISOString()}, data)));
+    }
+    saveStore();
+    const wasDraft = !!ui.draft;
+    ui.itemForm = null;
+    if (wasDraft && ui.draft){
+      // 편집 중이던 코디로 돌아가서 고른 옷을 이어서 선택
+      const prevCat = lastPickerCat || 'top';
+      const prevChosen = (ui.picker && ui.picker.cat === 'etc') ? new Set(ui.picker.chosen) : null;
+      toast('옷장에 저장했어요');
+      openPicker(prevCat);
+      if (prevCat === 'etc' && prevChosen){
+        ui.picker.chosen = prevChosen;
+        renderPicker();
+      }
+    } else {
+      closeModal();
+      render();
+      toast('옷장에 저장했어요');
+    }
+  }
+  let lastPickerCat = 'top';
+
+  /* ============================================================
+     이전 코디 불러오기
+  ============================================================ */
+  function openHistory(targetDate){
+    const dates = Object.keys(store.outfits)
+      .filter(d => d !== targetDate && !outfitIsEmpty(store.outfits[d]))
+      .sort().reverse().slice(0, 80);
+    let html = sheetHead('코디 불러오기', {backLabel:'닫기'});
+    html += '<div class="sheet-body">';
+    html += '<p class="small muted" style="margin-bottom:12px">' + fmtFull(targetDate) + '에 채워 넣을 코디를 골라 주세요.</p>';
+    if (!dates.length){
+      html += '<div class="empty-state" style="padding:28px 16px">' + icon('calendar') + '<h3>저장된 코디가 아직 없어요</h3><p>다른 날 코디를 먼저 세팅하면 여기에서 불러올 수 있어요.</p></div>';
+    } else {
+      html += dates.map(d => {
+        const o = store.outfits[d];
+        return '<div class="hist-row"><span class="hist-date">' + fmtMD(d) + ' ' + WD[parseISO(d).getDay()] + '</span>' +
+          '<span class="hist-names">' + esc(outfitSummary(o)) + '</span>' +
+          '<button class="btn sm" data-act="history-apply" data-arg="' + d + '">불러오기</button></div>';
+      }).join('');
+    }
+    html += '</div>';
+    openModal(html, 'history');
+  }
+
+  /* ============================================================
+     불러오기(백업)
+  ============================================================ */
+  function openImport(){
+    let html = sheetHead('백업 불러오기', {backLabel:'닫기'});
+    html += '<div class="sheet-body">';
+    html += '<div class="empty-state" style="padding:26px 16px">' + icon('upload') +
+      '<h3>JSON 백업 파일 선택</h3><p>내보내기로 저장한 closet-codi-backup 파일을 골라 주세요.</p>' +
+      '<button class="btn primary" data-act="import-file">파일 선택</button>' +
+      '<input type="file" id="importInput" accept="application/json,.json" style="display:none"></div>';
+    html += '<p class="small faint">파일은 이 기기 안에서만 읽고, 서버로 보내지 않아요.</p>';
+    html += '</div>';
+    openModal(html, 'import');
+    const input = document.getElementById('importInput');
+    if (input){
+      input.addEventListener('change', function(){
+        const f = input.files && input.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = function(){
+          try {
+            const data = parseBackup(String(reader.result));
+            ui.pendingImport = data;
+            showImportPreview(data);
+          } catch (e){
+            toast('백업 파일을 읽지 못했어요: ' + e.message);
+          }
+        };
+        reader.readAsText(f);
+      });
+    }
+  }
+  function parseBackup(text){
+    let d;
+    try { d = JSON.parse(text); } catch (e) { throw new Error('JSON 형식이 아니에요'); }
+    if (!d || typeof d !== 'object' || !Array.isArray(d.items) || typeof d.outfits !== 'object' || d.outfits === null){
+      throw new Error('이 앱의 백업 파일이 아니에요');
+    }
+    return d;
+  }
+  function showImportPreview(data){
+    const items = data.items.filter(x => x && typeof x === 'object');
+    const dates = Object.keys(data.outfits || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k));
+    let html = sheetHead('백업 확인', {backLabel:'다시 선택', backAct:'import-open'});
+    html += '<div class="sheet-body">';
+    html += '<div class="card flat" style="margin-bottom:14px">' +
+      '<div class="setting-row"><span class="label">옷</span><span class="small muted">' + items.length + '벌</span></div>' +
+      '<div class="setting-row"><span class="label">코디</span><span class="small muted">' + dates.length + '일</span></div>' +
+      '<div class="setting-row"><span class="label">내보낸 시각</span><span class="small muted">' + esc(data.exportedAt ? String(data.exportedAt).slice(0,16).replace('T',' ') : '알 수 없음') + '</span></div>' +
+      '</div>';
+    html += '<p class="small muted" style="margin-bottom:12px"><b style="color:var(--text)">병합</b>은 지금 데이터에 백업 내용을 더하고(같은 옷·같은 날짜는 백업으로 덮어씀), <b style="color:var(--text)">덮어쓰기</b>는 지금 데이터를 모두 지우고 백업으로 바꿔요.</p>';
+    html += '</div>';
+    html += '<div class="sheet-foot"><button class="btn" data-act="import-apply" data-arg="merge">병합</button>' +
+      '<button class="btn danger" data-act="import-apply" data-arg="overwrite">덮어쓰기</button></div>';
+    openModal(html, 'import-preview');
+  }
+  function applyImport(data, mode){
+    const incomingItems = (data.items || []).map(normItem);
+    const incomingOutfits = {};
+    Object.keys(data.outfits || {}).forEach(k => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) incomingOutfits[k] = normOutfit(data.outfits[k]);
+    });
+    if (mode === 'overwrite'){
+      store.items = incomingItems;
+      store.outfits = incomingOutfits;
+    } else {
+      const byId = new Map(store.items.map(i => [i.id, i]));
+      incomingItems.forEach(i => byId.set(i.id, i));
+      store.items = Array.from(byId.values());
+      Object.keys(incomingOutfits).forEach(d => { store.outfits[d] = incomingOutfits[d]; });
+    }
+    if (data.settings && typeof data.settings.city === 'string' && CITIES.some(c => c.id === data.settings.city)){
+      store.settings.city = data.settings.city;
+    }
+    saveStore();
+    ui.pendingImport = null;
+    closeModal();
+    render();
+    toast(mode === 'overwrite' ? '백업으로 덮어썼어요' : '백업을 병합했어요');
+  }
+
+  /* ============================================================
+     확인 대화상자
+  ============================================================ */
+  function confirmDialog(opts){
+    const html = sheetHead(opts.title || '확인', {backLabel:'취소', backAct:'confirm-no'});
+    let body = '<div class="sheet-body"><p style="font-size:13.5px;line-height:1.6">' + opts.message + '</p></div>';
+    body += '<div class="sheet-foot"><button class="btn" data-act="confirm-no">취소</button>' +
+      '<button class="btn ' + (opts.danger ? 'danger' : 'primary') + '" data-act="confirm-yes">' + esc(opts.confirmLabel || '확인') + '</button></div>';
+    openModal(html + body, 'confirm');
+    ui.confirmAction = opts.onConfirm;
+    ui.confirmCancel = opts.onCancel;
+  }
+
+  /* ============================================================
+     동작 처리
+  ============================================================ */
+  function handleAction(act, arg){
+    switch (act){
+      case 'tab':
+        ui.tab = arg || 'codi';
+        store.settings.tab = ui.tab;
+        saveStore();
+        render();
+        window.scrollTo(0, 0);
+        break;
+
+      case 'closet-filter':
+        ui.closetFilter = arg || 'all';
+        render();
+        break;
+
+      /* ---- 코디 탭 ---- */
+      case 'rec-day':
+        ui.recKey = arg;
+        ui.recIndex = 0;
+        render();
+        break;
+      case 'rec-next':
+        ui.recIndex += 1;
+        render();
+        break;
+      case 'rec-save': {
+        const dateISO = (arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)) ? arg : recDateISO();
+        const r = recommend(dateISO, ui.recIndex);
+        if (r.missing || !r.items){
+          toast('추천할 옷이 부족해요. 옷장에 옷을 먼저 추가해 주세요.');
+          break;
+        }
+        const cur = store.outfits[dateISO] ? normOutfit(store.outfits[dateISO]) : {top:null,bottom:null,outer:null,etc:[],memo:''};
+        const next = {
+          top: r.items.top ? r.items.top.id : cur.top,
+          bottom: r.items.bottom ? r.items.bottom.id : cur.bottom,
+          outer: r.items.outer ? r.items.outer.id : cur.outer,
+          etc: r.items.etc.map(i => i.id),
+          memo: cur.memo || '',
+          updatedAt: new Date().toISOString()
+        };
+        store.outfits[dateISO] = normOutfit(next);
+        if (saveStore()){
+          render();
+          toast(fmtMD(dateISO) + ' 코디를 저장했어요');
+        }
+        break;
+      }
+      case 'rec-fill': {
+        if (!ui.draft) break;
+        const r = recommend(ui.draft.date, ui.recIndex);
+        if (r.missing){
+          toast('추천할 옷이 부족해요. 옷을 먼저 추가해 주세요.');
+          break;
+        }
+        ui.draft.top = r.items.top ? r.items.top.id : ui.draft.top;
+        ui.draft.bottom = r.items.bottom ? r.items.bottom.id : ui.draft.bottom;
+        ui.draft.outer = r.items.outer ? r.items.outer.id : ui.draft.outer;
+        ui.draft.etc = r.items.etc.map(i => i.id);
+        renderEditor();
+        toast('추천 조합을 넣었어요. 마음에 들면 저장하세요.');
+        break;
+      }
+
+      /* ---- 날씨 ---- */
+      case 'weather-refresh':
+        fetchWeather(true);
+        toast('날씨를 다시 불러오는 중이에요');
+        break;
+      case 'manual-on':
+      case 'manual-toggle': {
+        const m = store.settings.manual;
+        m.enabled = !m.enabled;
+        if (m.enabled){
+          const t = weather.days[todayISO()];
+          if (t && t.min != null && t.max != null){
+            m.min = Math.round(t.min);
+            m.max = Math.round(t.max);
+            m.pop = Math.round(t.pop || 0);
+            m.code = t.code;
+          }
+        }
+        saveStore();
+        render();
+        toast(m.enabled ? '직접 입력 기온을 사용해요' : '예보를 다시 사용해요');
+        break;
+      }
+      case 'manual-off':
+        store.settings.manual.enabled = false;
+        saveStore();
+        render();
+        toast('예보를 다시 사용해요');
+        break;
+      case 'manual-apply': {
+        const lo = document.getElementById('mMin');
+        const hi = document.getElementById('mMax');
+        const pop = document.getElementById('mPop');
+        const code = document.getElementById('mCode');
+        const mn = num(lo && lo.value, 8), mx = num(hi && hi.value, 15);
+        if (mn > mx){ toast('최저 기온이 최고 기온보다 높아요'); break; }
+        if (mn < -30 || mx > 45){ toast('-30~45°C 사이로 입력해 주세요'); break; }
+        store.settings.manual = {
+          enabled: true, min: mn, max: mx,
+          pop: clamp(num(pop && pop.value, 0), 0, 100),
+          code: num(code && code.value, 1)
+        };
+        saveStore();
+        render();
+        toast('직접 입력 기온으로 추천을 계산했어요');
+        break;
+      }
+
+      /* ---- 캘린더 ---- */
+      case 'cal-prev':
+      case 'cal-next': {
+        const step = act === 'cal-prev' ? -1 : 1;
+        if (ui.view === 'week'){
+          const target = addDays(parseISO(ui.selectedDate), step * 7);
+          ui.selectedDate = isoOf(target);
+          ui.monthAnchor = isoOf(new Date(target.getFullYear(), target.getMonth(), 1));
+        } else {
+          const a = parseISO(ui.monthAnchor);
+          ui.monthAnchor = isoOf(new Date(a.getFullYear(), a.getMonth() + step, 1));
+        }
+        render();
+        break;
+      }
+      case 'cal-view':
+        ui.view = arg;
+        store.settings.view = arg;
+        saveStore();
+        render();
+        break;
+      case 'select-date':
+        ui.selectedDate = arg;
+        {
+          const d = parseISO(arg);
+          ui.monthAnchor = isoOf(new Date(d.getFullYear(), d.getMonth(), 1));
+        }
+        render();
+        break;
+
+      /* ---- 코디 편집 ---- */
+      case 'open-editor':
+        openEditor(arg || ui.selectedDate);
+        break;
+      case 'slot-pick':
+        lastPickerCat = arg;
+        openPicker(arg);
+        break;
+      case 'picker-back':
+        renderEditor();
+        break;
+      case 'pick-item': {
+        const p = ui.picker;
+        if (!p) break;
+        if (p.cat === 'etc'){
+          if (p.chosen.has(arg)) p.chosen.delete(arg); else p.chosen.add(arg);
+          renderPicker();
+        } else {
+          ui.draft[p.cat] = arg;
+          renderEditor();
+        }
+        break;
+      }
+      case 'pick-none':
+        if (ui.picker && ui.picker.cat !== 'etc') ui.draft[ui.picker.cat] = null;
+        renderEditor();
+        break;
+      case 'picker-done':
+        if (ui.picker){
+          ui.draft.etc = Array.from(ui.picker.chosen);
+        }
+        renderEditor();
+        break;
+      case 'outfit-save': {
+        const d = ui.draft;
+        if (!d) break;
+        const memoEl = document.getElementById('outfitMemo');
+        const memo = memoEl ? memoEl.value.trim() : (d.memo || '');
+        const o = normOutfit({top:d.top, bottom:d.bottom, outer:d.outer, etc:d.etc, memo: memo, updatedAt:new Date().toISOString()});
+        if (outfitIsEmpty(o)){
+          toast('옷을 하나 이상 골라 주세요');
+          break;
+        }
+        store.outfits[d.date] = o;
+        if (saveStore()){
+          ui.selectedDate = d.date;
+          const dt = parseISO(d.date);
+          ui.monthAnchor = isoOf(new Date(dt.getFullYear(), dt.getMonth(), 1));
+          ui.draft = null;
+          closeModal();
+          render();
+          toast(fmtMD(d.date) + ' 코디를 저장했어요');
+        }
+        break;
+      }
+      case 'outfit-delete': {
+        const dateISO = arg;
+        confirmDialog({
+          title:'코디 삭제',
+          message: fmtFull(dateISO) + ' 코디를 삭제할까요?',
+          confirmLabel:'삭제', danger:true,
+          onCancel: function(){ if (ui.draft) renderEditor(); },
+          onConfirm: function(){
+            delete store.outfits[dateISO];
+            saveStore();
+            ui.draft = null;
+            closeModal();
+            render();
+            toast('코디를 삭제했어요');
+          }
+        });
+        break;
+      }
+      case 'open-history':
+        openHistory(arg || (ui.draft && ui.draft.date) || ui.selectedDate);
+        break;
+      case 'history-apply': {
+        const src = store.outfits[arg];
+        if (!src) break;
+        if (ui.draft){
+          ui.draft.top = src.top; ui.draft.bottom = src.bottom;
+          ui.draft.outer = src.outer; ui.draft.etc = (src.etc || []).slice();
+          if (!ui.draft.memo) ui.draft.memo = src.memo || '';
+          renderEditor();
+          toast(fmtMD(arg) + ' 코디를 불러왔어요. 저장을 눌러 주세요.');
+        } else {
+          const target = ui.selectedDate;
+          store.outfits[target] = normOutfit(Object.assign({}, src, {updatedAt:new Date().toISOString()}));
+          saveStore();
+          closeModal();
+          render();
+          toast(fmtMD(arg) + ' 코디를 ' + fmtMD(target) + '에 넣었어요');
+        }
+        break;
+      }
+
+      /* ---- 옷장 ---- */
+      case 'item-new':
+        openItemForm(null, arg);
+        break;
+      case 'item-edit':
+        openItemForm(arg);
+        break;
+      case 'item-del': {
+        const it = itemById(arg);
+        if (!it) break;
+        confirmDialog({
+          title:'옷 삭제',
+          message: '"' + esc(it.name) + '"을(를) 옷장에서 지울까요? 이 옷이 들어간 코디에서는 빠져요.',
+          confirmLabel:'삭제', danger:true,
+          onConfirm: function(){
+            store.items = store.items.filter(i => i.id !== arg);
+            Object.keys(store.outfits).forEach(d => {
+              const o = store.outfits[d];
+              if (o.top === arg) o.top = null;
+              if (o.bottom === arg) o.bottom = null;
+              if (o.outer === arg) o.outer = null;
+              if (Array.isArray(o.etc)) o.etc = o.etc.filter(x => x !== arg);
+              if (outfitIsEmpty(o)) delete store.outfits[d];
+            });
+            saveStore(); closeModal(); render(); toast('삭제했어요');
+          }
+        });
+        break;
+      }
+      case 'form-cat':
+        if (ui.itemForm){ ui.itemForm.category = arg; }
+        $all('#fCat .chip').forEach(c => c.classList.toggle('active', c.dataset.arg === arg));
+        break;
+      case 'form-band':
+        if (ui.itemForm){
+          const i = ui.itemForm.seasons.indexOf(arg);
+          if (i >= 0) ui.itemForm.seasons.splice(i, 1); else ui.itemForm.seasons.push(arg);
+        }
+        {
+          const btn = document.querySelector('#fBands [data-arg="' + arg + '"]');
+          if (btn) btn.classList.toggle('active');
+        }
+        break;
+      case 'photo-pick': {
+        const inp = document.getElementById('photoInput');
+        if (inp) inp.click();
+        break;
+      }
+      case 'photo-remove':
+        if (ui.itemForm){
+          ui.itemForm.photo = null;
+          const pv = document.getElementById('photoPreview');
+          if (pv) pv.innerHTML = icon('hanger');
+        }
+        break;
+      case 'item-save':
+        saveItemForm();
+        break;
+
+      /* ---- 샘플 ---- */
+      case 'sample-fill': {
+        const existing = new Set(store.items.map(i => i.name));
+        let added = 0;
+        SAMPLE_ITEMS.forEach(s => {
+          if (existing.has(s.name)) return;
+          store.items.push(normItem(Object.assign({id: uid('item'), createdAt: new Date().toISOString()}, s)));
+          added++;
+        });
+        saveStore();
+        render();
+        toast(added ? '샘플 옷 ' + added + '벌을 넣었어요' : '샘플 옷은 이미 들어 있어요');
+        break;
+      }
+
+      /* ---- 백업 ---- */
+      case 'export':
+        exportJson();
+        break;
+      case 'import-open':
+        openImport();
+        break;
+      case 'import-file': {
+        const inp = document.getElementById('importInput');
+        if (inp) inp.click();
+        break;
+      }
+      case 'import-apply':
+        if (ui.pendingImport){
+          confirmDialog({
+            title: arg === 'overwrite' ? '덮어쓰기 확인' : '병합 확인',
+            message: arg === 'overwrite'
+              ? '지금 옷장과 코디를 모두 지우고 백업 파일 내용으로 바꿉니다. 계속할까요?'
+              : '지금 데이터에 백업 내용을 더합니다. 같은 옷과 같은 날짜는 백업 내용으로 바뀝니다.',
+            confirmLabel: arg === 'overwrite' ? '덮어쓰기' : '병합', danger: arg === 'overwrite',
+            onCancel: function(){ if (ui.pendingImport) showImportPreview(ui.pendingImport); },
+            onConfirm: function(){ applyImport(ui.pendingImport, arg); }
+          });
+        }
+        break;
+      case 'reset-data':
+        confirmDialog({
+          title:'전체 삭제',
+          message:'옷장과 코디, 설정을 모두 지웁니다. 되돌릴 수 없어요. 먼저 내보내기로 백업하셨나요?',
+          confirmLabel:'모두 삭제', danger:true,
+          onConfirm: function(){
+            try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+            store = defaultStore();
+            ui.draft = null;
+            closeModal();
+            render();
+            toast('모든 데이터를 지웠어요');
+          }
+        });
+        break;
+
+      /* ---- 모달 ---- */
+      case 'modal-close':
+        closeModal();
+        break;
+      case 'modal-backdrop':
+        // 시트 내부 클릭은 무시
+        break;
+      case 'confirm-yes': {
+        const fn = ui.confirmAction;
+        ui.confirmAction = null;
+        ui.confirmCancel = null;
+        if (typeof fn === 'function') fn();
+        break;
+      }
+      case 'confirm-no': {
+        const fn = ui.confirmCancel;
+        ui.confirmAction = null;
+        ui.confirmCancel = null;
+        closeModal();
+        if (typeof fn === 'function') fn();
+        break;
+      }
+      case 'noop':
+        break;
+      default:
+        break;
+    }
+  }
+
+  /* ============================================================
+     백업
+  ============================================================ */
+  function buildBackup(){
+    return {
+      app: 'closet-codi',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      items: store.items,
+      outfits: store.outfits,
+      settings: {city: store.settings.city, manual: store.settings.manual}
+    };
+  }
+  function exportJson(){
+    try {
+      const json = JSON.stringify(buildBackup(), null, 2);
+      const blob = new Blob([json], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'closet-codi-backup-' + todayISO() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('백업 파일을 내려받았어요');
+    } catch (e){
+      toast('백업 파일을 만들지 못했어요');
+    }
+  }
+
+  /* ============================================================
+     이벤트
+  ============================================================ */
+  document.addEventListener('click', function(e){
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'modal-backdrop'){
+      // 배경 클릭 시 닫기: 시트 바깥을 눌렀을 때만
+      if (e.target === el) closeModal();
+      return;
+    }
+    if (el.tagName === 'BUTTON' || el.tagName === 'A' || el.dataset.act){
+      e.preventDefault();
+    }
+    handleAction(act, el.dataset.arg || '');
+  });
+
+  document.addEventListener('change', function(e){
+    if (e.target && e.target.id === 'citySelect'){
+      store.settings.city = e.target.value;
+      saveStore();
+      weather.status = 'idle';
+      weather.days = {};
+      render();
+      fetchWeather(true);
+      toast(weatherCityName() + ' 날씨로 바꿨어요');
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target && e.target.id === 'outfitMemo' && ui.draft){
+      ui.draft.memo = e.target.value;
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && ui.modalType) closeModal();
+  });
+
+  /* ============================================================
+     시작
+  ============================================================ */
+  render();
+  fetchWeather(false);
+  if (!storageOK){
+    setTimeout(function(){ toast('이 브라우저에서는 기기 저장이 제한돼요. 설정에서 백업해 주세요.'); }, 800);
+  }
+
+  // 날짜가 바뀌면(자정) 화면을 새로 그려 '오늘/내일'이 어긋나지 않게 함
+  let lastDay = todayISO();
+  setInterval(function(){
+    const d = todayISO();
+    if (d !== lastDay){
+      lastDay = d;
+      render();
+    }
+  }, 60000);
+
+  // 다시 화면으로 돌아왔을 때 오래된 예보면 새로 받아옴
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && weather.status !== 'loading' && Date.now() - weather.fetchedAt > 30*60*1000){
+      fetchWeather(false);
+    }
+  });
+
+  // 테스트·디버깅용 (앱 동작에는 영향 없음)
+  window.__codi = {
+    get store(){ return store; },
+    set store(v){ store = v; },
+    ui: ui,
+    weather: weather,
+    render: render,
+    saveStore: saveStore,
+    recommend: recommend,
+    bandForTemp: bandForTemp,
+    refTempOf: refTempOf,
+    buildBackup: buildBackup,
+    applyImport: applyImport,
+    parseBackup: parseBackup,
+    fileToCompressedDataUrl: fileToCompressedDataUrl,
+    manualWeather: manualWeather,
+    openEditor: openEditor,
+    openItemForm: openItemForm,
+    openPicker: openPicker,
+    renderPicker: renderPicker,
+    saveItemForm: saveItemForm,
+    closeModal: closeModal,
+    handleAction: handleAction,
+    fetchWeather: fetchWeather
+  };
+})();
+</script>
+</body>
+</html>
