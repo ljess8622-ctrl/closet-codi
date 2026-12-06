@@ -66,17 +66,18 @@
     border-bottom:1px solid var(--line);
     padding-top:env(safe-area-inset-top);
   }
-  .topbar-inner{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:11px}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:20px;padding-bottom:15px}
   .brand{
-    display:flex;align-items:baseline;gap:8px;
-    font-family:var(--font-serif);font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--text);
+    display:flex;align-items:baseline;gap:8px;flex:none;
+    font-family:var(--font-serif);font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--text);
   }
   .brand em{
     font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;
-    font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--accent);
+    font-size:11.5px;font-weight:600;letter-spacing:.16em;color:var(--accent);
   }
-  .topbar-date{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tabs{display:flex;gap:6px;padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
+  .topbar-date{display:flex;align-items:baseline;min-width:0;font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-date .tl-wx{color:var(--faint)}
+  .tabs{display:flex;gap:7px;padding-top:5px;padding-bottom:15px;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{
     appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);
@@ -88,7 +89,7 @@
     background:var(--text);color:#FDFBF8;
     box-shadow:0 4px 12px rgba(42,35,31,.15);
   }
-  .view{padding-top:20px;padding-bottom:36px;min-height:60vh}
+  .view{padding-top:26px;padding-bottom:36px;min-height:60vh}
   .stack{display:flex;flex-direction:column;gap:14px}
   .stack-tight{display:flex;flex-direction:column;gap:9px}
 
@@ -180,9 +181,26 @@
 
   /* ---------- hero ---------- */
   .hero{
-    display:flex;flex-direction:column;gap:14px;
+    display:flex;flex-direction:column;gap:16px;
     background:linear-gradient(160deg, #FFFFFF 0%, #FDF9F4 100%);
   }
+  .hero-switch{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+  .dayswitch{
+    position:relative;display:inline-flex;width:152px;padding:3px;border-radius:999px;
+    background:var(--soft);border:1px solid var(--line);
+  }
+  .dayswitch button{
+    position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:999px;
+    padding:7px 0 8px;font-size:12.5px;font-weight:700;letter-spacing:-.01em;color:var(--muted);
+    transition:color .2s ease;
+  }
+  .dayswitch button[aria-selected="true"]{color:var(--text)}
+  .dayswitch-thumb{
+    position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);
+    border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(42,35,31,.1);
+    transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  }
+  .dayswitch[data-day="tomorrow"] .dayswitch-thumb{transform:translateX(100%)}
   .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .hero-weather{text-align:right;font-size:12px;color:var(--muted);line-height:1.45}
   .hero-weather strong{display:block;font-size:14px;color:var(--text);font-weight:700}
@@ -199,6 +217,35 @@
   .slot-name{font-size:12px;font-weight:600;color:var(--text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   /* ---------- weather ---------- */
+  .wx-head{align-items:flex-start;margin-bottom:12px}
+  .wx-title{font-size:14px;font-weight:700;letter-spacing:-.02em}
+  .wx-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .wx-toggle{
+    display:inline-flex;align-items:center;gap:4px;height:35px;padding:0 11px;
+    border:1px solid var(--line);border-radius:11px;background:#fff;
+    font-size:11.5px;font-weight:600;letter-spacing:-.01em;color:var(--muted);
+    transition:all .15s ease;
+  }
+  .wx-toggle:hover{background:var(--soft);color:var(--text)}
+  .wx-toggle .ic{width:14px;height:14px;transition:transform .2s ease}
+  .wx-toggle.open .ic{transform:rotate(180deg)}
+  .wx-mini{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .wx-mini-card{
+    display:flex;flex-direction:column;gap:7px;padding:11px 12px 12px;
+    background:var(--bg);border:1px solid var(--line);border-radius:15px;min-width:0;
+  }
+  .wx-mini-card.today{background:var(--accent-soft);border-color:rgba(169,110,82,.28)}
+  .wx-mini-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+  .wx-mini-day{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+  .wx-mini-card.today .wx-mini-day{color:var(--accent-hover)}
+  .wx-mini-date{font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .wx-mini-main{display:flex;align-items:center;gap:7px}
+  .wx-mini-main .ic{width:22px;height:22px;color:var(--text);flex:none}
+  .wx-mini-temp{font-size:16px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+  .wx-mini-temp span{font-size:12px;font-weight:600;color:var(--muted)}
+  .wx-mini-sub{font-size:11px;color:var(--muted);line-height:1.35}
+  .wx-body{animation:wxIn .22s ease}
+  @keyframes wxIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .weather-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
   .wday{
     border:1px solid transparent;border-radius:14px;padding:10px 4px;text-align:center;
@@ -455,9 +502,16 @@
     .wday .temp{font-size:9.5px}
     .wday .pop{font-size:9px}
     .slot-grid{gap:6px}
-    .topbar-date{font-size:11px;max-width:52%}
+    .topbar-inner{padding-top:18px;padding-bottom:13px}
+    .brand{font-size:18px}
+    .topbar-date{font-size:11px}
+    .tabs{padding-top:4px;padding-bottom:13px}
+    .view{padding-top:24px}
     .tab{padding:7px 12px;font-size:12.5px}
     .cal-cell .w{display:none}
+  }
+  @media (max-width:379px){
+    .tl-wx{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
@@ -913,7 +967,8 @@
     view: store.settings.view || 'month',
     monthAnchor: isoOf(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
     selectedDate: todayISO(),
-    recKey: 'tomorrow',
+    dayKey: 'tomorrow',
+    weatherOpen: false,
     recIndex: 0,
     closetFilter: 'all',
     draft: null,
@@ -924,10 +979,9 @@
   };
 
   function recDateISO(){
-    if (ui.recKey === 'today') return todayISO();
-    if (ui.recKey === 'tomorrow') return tomorrowISO();
-    return ui.recKey;
+    return ui.dayKey === 'today' ? todayISO() : tomorrowISO();
   }
+  let pendingSwitchFrom = null;
 
   /* ============================================================
      공통 조각
@@ -996,14 +1050,14 @@
     const today = todayISO();
     const tl = document.getElementById('todayLine');
     if (tl){
-      let s = fmtMD(today) + ' ' + fmtW(today);
+      let s = '<span>' + fmtMD(today) + ' (' + WD[parseISO(today).getDay()] + ')</span>';
       if (weather.status === 'ok' && weather.current && weather.current.temp != null){
-        s += ' · ' + weatherLabel(weather.current.code) + ' ' + Math.round(weather.current.temp) + '°';
+        s += '<span class="tl-wx"> · ' + weatherLabel(weather.current.code) + ' ' + Math.round(weather.current.temp) + '°</span>';
       } else if (store.settings.manual && store.settings.manual.enabled){
         const m = manualWeather();
-        s += ' · 직접 입력 ' + Math.round(m.min) + '°/' + Math.round(m.max) + '°';
+        s += '<span class="tl-wx"> · 직접 입력 ' + Math.round(m.min) + '°/' + Math.round(m.max) + '°</span>';
       }
-      tl.textContent = s;
+      tl.innerHTML = s;
     }
     $all('#tabs .tab').forEach(b => {
       const on = b.dataset.arg === ui.tab;
@@ -1018,6 +1072,14 @@
     else if (ui.tab === 'closet') html = renderCloset();
     else html = renderSettings();
     view.innerHTML = html;
+    if (pendingSwitchFrom){
+      const sw = view.querySelector('.dayswitch');
+      if (sw){
+        void sw.offsetWidth;
+        sw.dataset.day = (ui.dayKey === 'today') ? 'today' : 'tomorrow';
+      }
+      pendingSwitchFrom = null;
+    }
   }
 
   /* ============================================================
@@ -1026,33 +1088,43 @@
   function renderCodi(){
     const today = todayISO();
     const tm = tomorrowISO();
-    const tmOutfit = store.outfits[tm];
-    const todayOutfit = store.outfits[today];
-    const tw = weatherFor(tm);
+    const isToday = ui.dayKey === 'today';
+    const dayISO = isToday ? today : tm;
+    const dayWord = isToday ? '오늘' : '내일';
+    const dayOutfit = store.outfits[dayISO];
+    const hasOutfit = dayOutfit && !outfitIsEmpty(dayOutfit);
+    const w = weatherFor(dayISO);
     let html = '<div class="stack">';
 
-    // 내일 코디 카드
+    // 오늘 / 내일 코디 카드
     html += '<section class="card hero">';
-    html += '<div class="hero-top"><div><p class="eyebrow">내일 코디</p>' +
-      '<h2 class="h-title">' + fmtFull(tm) + '</h2></div>';
+    html += '<div class="hero-switch"><div class="dayswitch" data-day="' + (pendingSwitchFrom || (isToday ? 'today' : 'tomorrow')) + '" role="tablist" aria-label="코디 날짜">' +
+      '<span class="dayswitch-thumb" aria-hidden="true"></span>' +
+      '<button type="button" role="tab" aria-selected="' + isToday + '" data-act="day-set" data-arg="today">오늘</button>' +
+      '<button type="button" role="tab" aria-selected="' + (!isToday) + '" data-act="day-set" data-arg="tomorrow">내일</button>' +
+      '</div></div>';
+    html += '<div class="hero-top"><div><p class="eyebrow">' + dayWord + ' 코디</p>' +
+      '<h2 class="h-title">' + fmtFull(dayISO) + '</h2></div>';
     html += '<div class="hero-weather">';
-    if (tw){
-      html += '<strong>' + Math.round(tw.min) + '° / ' + Math.round(tw.max) + '°</strong>' +
-        weatherIcon(tw.code) + weatherLabel(tw.code) + (tw.pop >= 20 ? ' · 강수 ' + Math.round(tw.pop) + '%' : '');
+    if (w){
+      html += '<strong>' + Math.round(w.min) + '° / ' + Math.round(w.max) + '°</strong>' +
+        weatherIcon(w.code) + weatherLabel(w.code) + (w.pop >= 20 ? ' · 강수 ' + Math.round(w.pop) + '%' : '');
     } else {
       html += '<strong class="faint">날씨 미확인</strong>기온을 확인해 보세요';
     }
     html += '</div></div>';
 
-    if (tmOutfit && !outfitIsEmpty(tmOutfit)){
-      html += slotStrip(tmOutfit);
-      if (tmOutfit.memo) html += '<p class="small muted" style="margin-top:-4px">' + esc(tmOutfit.memo) + '</p>';
-      html += '<div class="btn-row"><button class="btn sm" data-act="open-editor" data-arg="' + tm + '">수정</button>' +
-        '<button class="btn sm ghost" data-act="open-history" data-arg="' + tm + '">다른 날 코디에서 불러오기</button></div>';
+    if (hasOutfit){
+      html += slotStrip(dayOutfit);
+      if (dayOutfit.memo) html += '<p class="small muted" style="margin-top:-4px">' + esc(dayOutfit.memo) + '</p>';
+      html += '<div class="btn-row"><button class="btn sm" data-act="open-editor" data-arg="' + dayISO + '">수정</button>' +
+        '<button class="btn sm ghost" data-act="open-history" data-arg="' + dayISO + '">다른 날 코디에서 불러오기</button></div>';
     } else {
-      html += '<div class="hero-empty">아직 내일 입을 옷을 정하지 않았어요.<br>지금 골라 두면 아침이 가벼워져요.</div>';
-      html += '<div class="btn-row"><button class="btn primary" data-act="open-editor" data-arg="' + tm + '">' + icon('plus') + '내일 코디 세팅</button>' +
-        '<button class="btn" data-act="rec-save" data-arg="' + tm + '">추천으로 바로 저장</button></div>';
+      html += '<div class="hero-empty">' + (isToday
+          ? '아직 오늘 코디를 정하지 않았어요.<br>입을 옷을 골라 두면 하루가 가벼워져요.'
+          : '아직 내일 입을 옷을 정하지 않았어요.<br>지금 골라 두면 아침이 가벼워져요.') + '</div>';
+      html += '<div class="btn-row"><button class="btn primary" data-act="open-editor" data-arg="' + dayISO + '">' + icon('plus') + dayWord + ' 코디 세팅</button>' +
+        '<button class="btn" data-act="rec-save" data-arg="' + dayISO + '">추천으로 바로 저장</button></div>';
     }
     html += '</section>';
 
@@ -1062,31 +1134,51 @@
     // 추천
     html += renderRecCard();
 
-    // 오늘 코디
-    html += '<section class="card">';
-    html += '<div class="card-head" style="margin-bottom:10px"><div><p class="eyebrow" style="margin-bottom:2px">오늘</p>' +
-      '<h2 class="h-title" style="font-size:16px">' + fmtFull(today) + '</h2></div>' +
-      '<button class="btn sm ghost" data-act="open-editor" data-arg="' + today + '">' + (todayOutfit && !outfitIsEmpty(todayOutfit) ? '수정' : '코디 세팅') + '</button></div>';
-    if (todayOutfit && !outfitIsEmpty(todayOutfit)){
-      html += slotStrip(todayOutfit);
-      if (todayOutfit.memo) html += '<p class="small muted" style="margin-top:10px">' + esc(todayOutfit.memo) + '</p>';
-    } else {
-      html += '<p class="small muted">오늘 코디는 아직 비어 있어요. 입은 옷을 남겨 두면 다음에 참고하기 좋아요.</p>';
-    }
-    html += '</section>';
-
     html += '</div>';
     return html;
   }
 
   function renderWeatherCard(){
+    const open = !!ui.weatherOpen;
+    const manualOn = !!(store.settings.manual && store.settings.manual.enabled);
     let html = '<section class="card">';
-    html += '<div class="card-head"><div><p class="eyebrow" style="margin-bottom:2px">날씨</p>' +
-      '<h2 style="font-size:14px;font-weight:700;letter-spacing:-.02em">' + esc(weatherCityName()) + ' · 이번 주</h2></div>';
-    html += '<div class="btn-row">' +
+    html += '<div class="card-head wx-head"><div><p class="eyebrow" style="margin-bottom:2px">날씨</p>' +
+      '<h2 class="wx-title">' + esc(weatherCityName()) + ' · 이번 주</h2></div>';
+    html += '<div class="wx-actions">' +
       '<button class="icon-btn" data-act="weather-refresh" title="날씨 새로고침" aria-label="날씨 새로고침">' + icon('refresh') + '</button>' +
+      '<button class="wx-toggle' + (open ? ' open' : '') + '" data-act="weather-toggle" aria-expanded="' + open + '" aria-label="' + (open ? '이번 주 예보 접기' : '이번 주 예보 펼치기') + '">' +
+        '<span>' + (open ? '접기' : '7일 예보') + '</span>' + icon('down') + '</button>' +
       '</div></div>';
 
+    // 접힌 상태: 오늘·내일 요약만
+    if (!open){
+      if (weather.status === 'ok' || manualOn){
+        html += '<div class="wx-mini">' + [todayISO(), tomorrowISO()].map((d, i) => {
+          const w = weatherFor(d);
+          const dt = parseISO(d);
+          return '<div class="wx-mini-card' + (i === 0 ? ' today' : '') + '">' +
+            '<div class="wx-mini-top"><span class="wx-mini-day">' + (i === 0 ? '오늘' : '내일') + '</span>' +
+            '<span class="wx-mini-date">' + (dt.getMonth()+1) + '.' + dt.getDate() + ' (' + WD[dt.getDay()] + ')</span></div>' +
+            (w
+              ? '<div class="wx-mini-main">' + weatherIcon(w.code) +
+                  '<span class="wx-mini-temp">' + Math.round(w.max) + '°<span> / ' + Math.round(w.min) + '°</span></span></div>' +
+                '<div class="wx-mini-sub">' + weatherLabel(w.code) + (w.pop >= 20 ? ' · 강수 ' + Math.round(w.pop) + '%' : '') + '</div>'
+              : '<div class="wx-mini-sub faint">예보 없음</div>') +
+            '</div>';
+        }).join('') + '</div>';
+        if (manualOn){
+          html += '<div class="weather-note">' + icon('info') + '<span>직접 입력한 기온으로 보고 있어요</span></div>';
+        }
+      } else if (weather.status === 'loading' || weather.status === 'idle'){
+        html += '<p class="small muted">날씨를 불러오는 중이에요…</p>';
+      } else {
+        html += '<p class="small muted">날씨를 불러오지 못했어요.<br>7일 예보를 펼쳐 기온을 직접 입력할 수 있어요.</p>';
+      }
+      html += '</section>';
+      return html;
+    }
+
+    html += '<div class="wx-body">';
     if (weather.status === 'ok'){
       html += '<div class="weather-grid">';
       for (let i = 0; i < 7; i++){
@@ -1130,6 +1222,7 @@
         '<span class="small muted">예보가 없을 때는 직접 입력할 수 있어요.</span>' +
         '<button class="link" data-act="manual-on" style="margin-left:auto">기온 직접 입력</button></div></div>';
     }
+    html += '</div>';
     html += '</section>';
     return html;
   }
@@ -1141,9 +1234,9 @@
     let html = '<section class="card">';
     html += '<div class="rec-head"><div><p class="eyebrow" style="margin-bottom:2px">추천 코디</p>' +
       '<h2 style="font-size:14px;font-weight:700;letter-spacing:-.02em">' + fmtFull(dateISO) + '</h2></div>';
-    html += '<div class="seg" role="tablist">' +
-      '<button class="' + (ui.recKey === 'today' ? 'active' : '') + '" data-act="rec-day" data-arg="today">오늘</button>' +
-      '<button class="' + (ui.recKey === 'tomorrow' ? 'active' : '') + '" data-act="rec-day" data-arg="tomorrow">내일</button>' +
+    html += '<div class="seg" role="tablist" aria-label="추천 날짜">' +
+      '<button class="' + (ui.dayKey === 'today' ? 'active' : '') + '" data-act="day-set" data-arg="today">오늘</button>' +
+      '<button class="' + (ui.dayKey === 'tomorrow' ? 'active' : '') + '" data-act="day-set" data-arg="tomorrow">내일</button>' +
       '</div></div>';
 
     if (w){
@@ -1767,9 +1860,15 @@
         break;
 
       /* ---- 코디 탭 ---- */
+      case 'day-set':
       case 'rec-day':
-        ui.recKey = arg;
+        if (ui.dayKey !== arg) pendingSwitchFrom = ui.dayKey;
+        ui.dayKey = (arg === 'today') ? 'today' : 'tomorrow';
         ui.recIndex = 0;
+        render();
+        break;
+      case 'weather-toggle':
+        ui.weatherOpen = !ui.weatherOpen;
         render();
         break;
       case 'rec-next':
@@ -1778,7 +1877,7 @@
         break;
       case 'rec-save': {
         const dateISO = (arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)) ? arg : recDateISO();
-        const r = recommend(dateISO, ui.recIndex);
+        const r = recommend(dateISO, dateISO === recDateISO() ? ui.recIndex : 0);
         if (r.missing || !r.items){
           toast('추천할 옷이 부족해요. 옷장에 옷을 먼저 추가해 주세요.');
           break;
