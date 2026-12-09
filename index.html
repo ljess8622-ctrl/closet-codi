@@ -209,12 +209,13 @@
     background:var(--bg);border:1px dashed var(--line-strong);border-radius:var(--radius-sm);
     padding:20px;text-align:center;color:var(--muted);font-size:13px;
   }
-  .outfit-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .outfit-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .outfit-strip .slot{
-    display:flex;align-items:center;gap:8px;
+    display:flex;align-items:center;gap:8px;min-width:0;
     background:var(--bg);padding:5px 10px 5px 5px;border-radius:14px;border:1px solid var(--line);
   }
-  .slot-name{font-size:12px;font-weight:600;color:var(--text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .outfit-strip .slot .thumb{flex:none}
+  .slot-name{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   /* ---------- weather ---------- */
   .wx-head{align-items:flex-start;margin-bottom:12px}
