@@ -780,8 +780,8 @@
     let bottom = normSlot(o, ['bottom','하의','바지']);
     let skirt = normSlot(o, ['skirt','치마']);
     const dress = normSlot(o, ['dress','원피스']);
-    // 한 벌로 입는 원피스 / 치마·바지는 서로 자리를 비켜 준다
-    if (dress){ top = null; bottom = null; skirt = null; }
+    // 원피스는 바지·치마 자리를 대신하고, 상의(가디건·니트 등)는 함께 입을 수 있다
+    if (dress){ bottom = null; skirt = null; }
     else if (skirt) bottom = null;
     return {
       top: top,
@@ -1080,11 +1080,12 @@
     return '<span class="thumb ' + (cls||'') + '">' + (item ? catIcon(item.category) : icon('plus')) + '</span>';
   }
   function outfitRows(o){
-    // 코디에 고른 옷을 입는 순서대로: (원피스 | 상의+하의) → 외투 → 신발
+    // 코디에 고른 옷을 입는 순서대로: (원피스 → 그 위 상의 | 상의+하의) → 외투 → 신발
     const rows = [];
     if (!o) return rows;
     if (o.dress){
       rows.push(['dress', o.dress]);
+      if (o.top) rows.push(['top', o.top]);   // 원피스 위에 가디건·니트를 걸친 경우
     } else {
       rows.push(['top', o.top]);
       rows.push(o.skirt ? ['skirt', o.skirt] : ['bottom', o.bottom]);
@@ -1598,15 +1599,14 @@
     ui.draft.isNew = !existing;
     renderEditor();
   }
-  // 원피스는 한 벌, 치마와 바지는 같은 자리 — 서로 자리를 비켜 준다
+  // 원피스는 바지·치마와 같은 자리, 상의는 원피스와도 함께 입을 수 있다
   function setDraftSlot(d, cat, id){
     if (!d) return;
     d[cat] = id || null;
     if (!id) return;
-    if (cat === 'dress'){ d.top = null; d.bottom = null; d.skirt = null; }
+    if (cat === 'dress'){ d.bottom = null; d.skirt = null; }
     else if (cat === 'bottom'){ d.skirt = null; d.dress = null; }
     else if (cat === 'skirt'){ d.bottom = null; d.dress = null; }
-    else if (cat === 'top'){ d.dress = null; }
   }
   function renderEditor(){
     const d = ui.draft;
@@ -1646,7 +1646,7 @@
     });
     html += '</div>';
 
-    html += '<p class="slot-hint small faint">원피스를 고르면 상의·바지·치마를 한 벌로 대신해요.</p>';
+    html += '<p class="slot-hint small faint">원피스를 고르면 바지·치마를 대신해요. 가디건·니트 같은 상의는 함께 고를 수 있어요.</p>';
 
     html += '<div class="btn-row" style="margin:12px 0 18px">' +
       '<button class="btn sm ghost" data-act="open-history" data-arg="' + d.date + '">' + icon('copy') + '이전 코디에서 불러오기</button>' +
