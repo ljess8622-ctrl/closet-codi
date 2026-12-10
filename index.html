@@ -972,13 +972,13 @@
   }
   // 원피스 위에 걸치기 좋은 상의를 앞쪽에 두기 위한 가벼운 기준(가디건·니트·셔츠 등)
   const LAYER_TOP_MAX = 4;
-  const LAYER_TOP_GOOD = /(가디건|니트|셔츠|블라우스|자켓|재킷|크롭|볼레로|트위드|조끼|베스트|집업|숄|가오리)/;
-  const LAYER_TOP_INNER = /(티셔츠|반팔|민소매|나시|이너|슬리브리스|캐미|탱크)/;
+  const LAYER_TOP_STRONG = /(가디건|니트|자켓|재킷|크롭|볼레로|트위드|조끼|베스트|집업|숄|가오리)/;
+  const LAYER_TOP_INNER = /(티셔츠|민소매|나시|슬리브리스|캐미|탱크|이너)/;
   function layerScore(it){
     const text = String((it && it.name) || '') + ' ' + String((it && it.memo) || '');
-    if (LAYER_TOP_GOOD.test(text)) return 2;
-    if (LAYER_TOP_INNER.test(text)) return 0;
-    return 1;
+    if (LAYER_TOP_STRONG.test(text)) return 2;   // 가디건·니트처럼 걸치기 좋은 상의
+    if (LAYER_TOP_INNER.test(text)) return 0;    // 티셔츠·나시처럼 안에 입는 상의는 레이어드에서 뺀다
+    return 1;                                    // 셔츠·블라우스 등은 뒤쪽에
   }
   // 종류별 묶음을 비율대로 고루 섞어, '다른 조합 보기'를 몇 번 눌러도 각 종류가 비슷하게 나오게 한다
   function mixBases(groups){
@@ -1042,8 +1042,10 @@
     });
     const dressBases = dresses.map(function(dr){ return {top:null, bottom:null, skirt:null, dress:dr}; });
     const layeredBases = [];
-    if (tops.length && dresses.length){
-      const layerTops = tops.slice().sort(function(a, b){ return layerScore(b) - layerScore(a); }).slice(0, LAYER_TOP_MAX);
+    const layerTops = tops.filter(function(t){ return layerScore(t) > 0; })
+      .sort(function(a, b){ return layerScore(b) - layerScore(a); })
+      .slice(0, LAYER_TOP_MAX);
+    if (layerTops.length && dresses.length){
       dresses.forEach(function(dr){
         layerTops.forEach(function(t){ layeredBases.push({top:t, bottom:null, skirt:null, dress:dr}); });
       });
