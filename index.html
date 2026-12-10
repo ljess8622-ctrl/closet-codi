@@ -970,6 +970,36 @@
   function pool(cat, band){
     return store.items.filter(it => it.category === cat && it.seasons.indexOf(band) >= 0);
   }
+  // 원피스 위에 걸치기 좋은 상의를 앞쪽에 두기 위한 가벼운 기준(가디건·니트·셔츠 등)
+  const LAYER_TOP_MAX = 4;
+  const LAYER_TOP_GOOD = /(가디건|니트|셔츠|블라우스|자켓|재킷|크롭|볼레로|트위드|조끼|베스트|집업|숄|가오리)/;
+  const LAYER_TOP_INNER = /(티셔츠|반팔|민소매|나시|이너|슬리브리스|캐미|탱크)/;
+  function layerScore(it){
+    const text = String((it && it.name) || '') + ' ' + String((it && it.memo) || '');
+    if (LAYER_TOP_GOOD.test(text)) return 2;
+    if (LAYER_TOP_INNER.test(text)) return 0;
+    return 1;
+  }
+  // 종류별 묶음을 비율대로 고루 섞어, '다른 조합 보기'를 몇 번 눌러도 각 종류가 비슷하게 나오게 한다
+  function mixBases(groups){
+    const lists = groups.filter(function(g){ return g && g.length; });
+    const total = lists.reduce(function(n, l){ return n + l.length; }, 0);
+    const taken = lists.map(function(){ return 0; });
+    const out = [];
+    for (let i = 0; i < total; i++){
+      let best = -1, bestScore = -1;
+      for (let g = 0; g < lists.length; g++){
+        const left = lists[g].length - taken[g];
+        if (!left) continue;
+        const score = left / lists[g].length;
+        if (score > bestScore + 1e-9){ bestScore = score; best = g; }
+      }
+      if (best < 0) break;
+      out.push(lists[best][taken[best]]);
+      taken[best] += 1;
+    }
+    return out;
+  }
   function recommend(dateISO, index){
     index = index || 0;
     const w = weatherFor(dateISO);
@@ -1003,13 +1033,23 @@
     out.exact = exact;
     out.counts = {top: tops.length, bottom: bottoms.length, skirt: skirts.length, dress: dresses.length, outer: outers.length, shoes: shoes.length};
 
-    // 상의+바지·치마, 또는 원피스 한 장으로 한 벌을 만든다
-    const bases = [];
+    // 상의+바지·치마, 원피스 한 장, 그리고 원피스 위에 가디건·니트 같은 상의를 걸친
+    // 레이어드 조합으로 한 벌을 만든다. 원피스가 있는 조합에는 바지·치마를 넣지 않는다.
+    const plainBases = [];
     tops.forEach(function(t){
-      bottoms.forEach(function(b){ bases.push({top:t, bottom:b, skirt:null, dress:null}); });
-      skirts.forEach(function(s){ bases.push({top:t, bottom:null, skirt:s, dress:null}); });
+      bottoms.forEach(function(b){ plainBases.push({top:t, bottom:b, skirt:null, dress:null}); });
+      skirts.forEach(function(s){ plainBases.push({top:t, bottom:null, skirt:s, dress:null}); });
     });
-    dresses.forEach(function(dr){ bases.push({top:null, bottom:null, skirt:null, dress:dr}); });
+    const dressBases = dresses.map(function(dr){ return {top:null, bottom:null, skirt:null, dress:dr}; });
+    const layeredBases = [];
+    if (tops.length && dresses.length){
+      const layerTops = tops.slice().sort(function(a, b){ return layerScore(b) - layerScore(a); }).slice(0, LAYER_TOP_MAX);
+      dresses.forEach(function(dr){
+        layerTops.forEach(function(t){ layeredBases.push({top:t, bottom:null, skirt:null, dress:dr}); });
+      });
+    }
+    // 세 묶음을 섞어 두어 '다른 조합 보기'를 누를 때 원피스 단독·레이어드도 함께 나오게 한다
+    const bases = mixBases([plainBases, layeredBases, dressBases]);
 
     if (!bases.length){
       out.missing = true;
